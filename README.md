@@ -1,4 +1,4 @@
-# CRM Light
+# CRM OpenSource
 
 CRM de código abierto con **agenda y agente de IA** que atiende por WhatsApp, Instagram y Messenger.
 Pensado para **cualquier negocio de servicios que atienda con cita** y adaptable a tu rubro sin
