@@ -1,0 +1,38 @@
+{
+  "key": "general",
+  "label": "Otro negocio de servicios",
+  "terminology": {
+    "contact": "Cliente",
+    "contacts": "Clientes",
+    "appointment": "Cita",
+    "professional": "Profesional",
+    "service": "Servicio"
+  },
+  "pipeline": [
+    { "key": "nuevo", "name": "Nuevo", "kind": "open" },
+    { "key": "agendado", "name": "Cita agendada", "kind": "open" },
+    { "key": "atendido", "name": "Atendido", "kind": "open" },
+    { "key": "cliente", "name": "Cliente", "kind": "won" },
+    { "key": "perdido", "name": "Perdido", "kind": "lost" }
+  ],
+  "custom_fields": [
+    { "key": "motivo", "label": "¿Qué necesita?", "type": "text", "agent_ask": true }
+  ],
+  "services": [
+    { "name": "Consulta", "description": "Primera reunión para entender lo que necesitas.", "duration_min": 30 }
+  ],
+  "agent": {
+    "name": "Asistente",
+    "tone": "amable, claro y breve",
+    "instructions": "Ayudas a las personas a agendar una cita con el negocio. Pregunta qué necesitan, ofrece pocos horarios a la vez y confirma solo cuando la cita quedó registrada. Si preguntan algo que no sabes, di que una persona del equipo lo responderá.",
+    "disclaimers": ["Si la persona tiene una queja o una urgencia, derivas a una persona del equipo."],
+    "greeting": "¡Hola! Soy el asistente del negocio. ¿En qué te puedo ayudar?",
+    "handoff_message": "Te paso con una persona del equipo. En breve te escriben."
+  },
+  "faq": [
+    { "q": "¿Dónde están ubicados?", "a": "Completa aquí la dirección de tu negocio." },
+    { "q": "¿Qué medios de pago aceptan?", "a": "Completa aquí los medios de pago." }
+  ],
+  "reminders": { "before_hours": [24, 2] },
+  "availability_default": { "mon-fri": ["09:00-13:00", "15:00-19:00"], "sat": ["09:00-13:00"] }
+}

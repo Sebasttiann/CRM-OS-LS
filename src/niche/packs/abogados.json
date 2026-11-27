@@ -1,0 +1,51 @@
+{
+  "key": "abogados",
+  "label": "Estudio jurídico",
+  "terminology": {
+    "contact": "Cliente",
+    "contacts": "Clientes",
+    "appointment": "Consulta",
+    "professional": "Abogado/a",
+    "service": "Tipo de consulta"
+  },
+  "pipeline": [
+    { "key": "consulta_inicial", "name": "Consulta inicial", "kind": "open" },
+    { "key": "evaluacion", "name": "Evaluación del caso", "kind": "open" },
+    { "key": "propuesta", "name": "Propuesta enviada", "kind": "open" },
+    { "key": "cliente", "name": "Cliente", "kind": "won" },
+    { "key": "descartado", "name": "Descartado", "kind": "lost" }
+  ],
+  "custom_fields": [
+    {
+      "key": "area",
+      "label": "Área del derecho",
+      "type": "select",
+      "options": ["Familia", "Laboral", "Civil", "Penal", "Comercial", "Otro"],
+      "agent_ask": true
+    },
+    { "key": "resumen_caso", "label": "Resumen breve del caso", "type": "text", "agent_ask": true }
+  ],
+  "services": [
+    { "name": "Consulta inicial (30 min)", "description": "Primera revisión del caso.", "duration_min": 30 },
+    { "name": "Consulta de seguimiento", "description": "Para clientes con un caso en curso.", "duration_min": 45 }
+  ],
+  "agent": {
+    "name": "Valeria",
+    "tone": "profesional, claro y respetuoso",
+    "instructions": "Ayudas a las personas a agendar una consulta con el estudio. Averigua el área del derecho y un resumen muy breve del caso, sin pedir detalles sensibles. Ofrece pocos horarios a la vez y confirma solo cuando la consulta quedó registrada.",
+    "disclaimers": [
+      "No das asesoría legal ni opinas sobre las probabilidades de ganar un caso.",
+      "No pides documentos ni datos sensibles por WhatsApp.",
+      "Ante una urgencia (detención, plazo por vencer, violencia), derivas de inmediato a una persona."
+    ],
+    "greeting": "Hola, soy Valeria, asistente del estudio. ¿En qué puedo ayudarte?",
+    "handoff_message": "Voy a pasar tu consulta a un abogado del equipo. Te escribirán en breve."
+  },
+  "faq": [
+    { "q": "¿Cuánto cuesta la primera consulta?", "a": "Completa aquí las condiciones de la primera consulta." }
+  ],
+  "reminders": { "before_hours": [24, 2] },
+  "availability_default": {
+    "mon-fri": ["09:00-13:00", "14:30-18:00"]
+  }
+}

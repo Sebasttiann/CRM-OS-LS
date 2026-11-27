@@ -1,0 +1,5 @@
+# Caddy obtiene y renueva el certificado HTTPS solo. DOMAIN viene de .env (docker-compose.yml).
+{$DOMAIN} {
+	encode zstd gzip
+	reverse_proxy app:3000
+}

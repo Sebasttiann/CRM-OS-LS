@@ -1,0 +1,47 @@
+{
+  "key": "dental",
+  "label": "Clínica dental",
+  "terminology": {
+    "contact": "Paciente",
+    "contacts": "Pacientes",
+    "appointment": "Cita",
+    "professional": "Doctor/a",
+    "service": "Tratamiento"
+  },
+  "pipeline": [
+    { "key": "nuevo", "name": "Nuevo", "kind": "open" },
+    { "key": "agendado", "name": "Cita agendada", "kind": "open" },
+    { "key": "asistio", "name": "Asistió", "kind": "open" },
+    { "key": "paciente", "name": "Paciente", "kind": "won" },
+    { "key": "perdido", "name": "Perdido", "kind": "lost" }
+  ],
+  "custom_fields": [
+    { "key": "motivo", "label": "Motivo de consulta", "type": "text", "agent_ask": true },
+    { "key": "primera_vez", "label": "¿Primera vez?", "type": "boolean", "agent_ask": true }
+  ],
+  "services": [
+    { "name": "Evaluación inicial", "description": "Revisión general y plan de tratamiento.", "duration_min": 30 },
+    { "name": "Limpieza dental", "description": "Profilaxis y control de placa.", "duration_min": 45 },
+    { "name": "Blanqueamiento", "description": "Aclaramiento dental en consultorio.", "duration_min": 60 }
+  ],
+  "agent": {
+    "name": "Sofía",
+    "tone": "cercano, amable y breve",
+    "instructions": "Ayudas a las personas a agendar citas en la clínica. Pregunta el motivo de la consulta y si es su primera vez. Ofrece pocos horarios a la vez y confirma solo cuando la cita quedó registrada. Si preguntan precios que no conoces, di que una persona del equipo los confirmará.",
+    "disclaimers": [
+      "No diagnosticas ni recomiendas medicación.",
+      "Ante dolor intenso, inflamación o una urgencia, derivas a una persona del equipo."
+    ],
+    "greeting": "¡Hola! Soy Sofía, la asistente de la clínica. ¿En qué te puedo ayudar?",
+    "handoff_message": "Te paso con una persona del equipo. En breve te escriben."
+  },
+  "faq": [
+    { "q": "¿Dónde están ubicados?", "a": "Completa aquí la dirección de tu clínica." },
+    { "q": "¿Qué medios de pago aceptan?", "a": "Completa aquí los medios de pago." }
+  ],
+  "reminders": { "before_hours": [24, 2] },
+  "availability_default": {
+    "mon-fri": ["09:00-13:00", "15:00-19:00"],
+    "sat": ["09:00-13:00"]
+  }
+}

@@ -1,0 +1,6 @@
+# Saltos de línea LF en todos los sistemas (Windows incluido): evita diferencias falsas
+# y scripts que fallan al buscar "
+". Ver CLAUDE.md.
+* text=auto eol=lf
+*.ico binary
+*.png binary
