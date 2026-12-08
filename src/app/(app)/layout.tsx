@@ -50,7 +50,7 @@ async function Shell({ children }: { children: ReactNode }) {
     ...(me.role === "admin" ? [{ href: "/conocimiento", label: "Base de conocimiento" }, { href: "/settings", label: "Ajustes" }] : []),
     { href: "/status", label: "Estado" },
   ];
-  const name = state.businessName ?? "CRM Light";
+  const name = state.businessName ?? "CRM Opensource";
   const initial = name.trim().charAt(0).toUpperCase() || "C";
   const next: NextAppointment = upcoming
     ? {

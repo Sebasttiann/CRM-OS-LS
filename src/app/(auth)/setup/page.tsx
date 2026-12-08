@@ -10,7 +10,7 @@ import { listBundledNiches } from "@/niche/packs";
 import { AdminForm } from "./admin-form";
 import { WizardForm } from "./wizard-form";
 
-export const metadata = { title: "Instalación · CRM Light" };
+export const metadata = { title: "Instalación · CRM Opensource" };
 
 async function SetupGate() {
   await connection();

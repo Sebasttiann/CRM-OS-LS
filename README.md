@@ -1,4 +1,4 @@
-# CRM OpenSource
+# CRM Opensource
 
 CRM de código abierto con **agenda y agente de IA** que atiende por WhatsApp, Instagram y Messenger.
 Pensado para **cualquier negocio de servicios que atienda con cita** y adaptable a tu rubro sin
@@ -27,8 +27,8 @@ veterinarias · talleres · academias · consultorías · inmobiliarias · y otr
 Con Claude Code, Codex, Cursor u otro asistente:
 
 ```bash
-git clone https://github.com/Sebasttiann/CRM-Open-Source---Lygia-Systems.git
-cd CRM-Open-Source---Lygia-Systems
+git clone https://github.com/Sebasttiann/CRM-OS-LS.git
+cd CRM-OS-LS
 ```
 
 Abre la carpeta con tu asistente y escribe:
@@ -62,7 +62,7 @@ horaria y nicho). Incluye datos de demostración. La base es un Postgres embebid
 
 ## Desplegarlo
 
-[![Desplegar en Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FSebasttiann%2FCRM-Open-Source---Lygia-Systems&env=DATABASE_URL,AUTH_SECRET,ENCRYPTION_KEY,CRON_SECRET&envDescription=DATABASE_URL%3A%20cadena%20del%20Transaction%20pooler%20de%20Supabase%20(puerto%206543).%20Los%203%20secretos%3A%20genera%20cada%20uno%20con%20docs%2Fsecretos.html.&envLink=https%3A%2F%2Fgithub.com%2FSebasttiann%2FCRM-Open-Source---Lygia-Systems%2Fblob%2Fmain%2Fdocs%2FDESPLIEGUE.md&project-name=crm-light&repository-name=crm-light)
+[![Desplegar en Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FSebasttiann%2FCRM-OS-LS&env=DATABASE_URL,AUTH_SECRET,ENCRYPTION_KEY,CRON_SECRET&envDescription=DATABASE_URL%3A%20cadena%20del%20Transaction%20pooler%20de%20Supabase%20(puerto%206543).%20Los%203%20secretos%3A%20genera%20cada%20uno%20con%20docs%2Fsecretos.html.&envLink=https%3A%2F%2Fgithub.com%2FSebasttiann%2FCRM-OS-LS%2Fblob%2Fmain%2Fdocs%2FDESPLIEGUE.md&project-name=crm-opensource&repository-name=crm-opensource)
 
 | Ruta | Cómo | Cron de recordatorios |
 |---|---|---|

@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "CRM Light",
+  title: "CRM Opensource",
   description: "Agenda y agente de IA para negocios de servicios",
 };
 

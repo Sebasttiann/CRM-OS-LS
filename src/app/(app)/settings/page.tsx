@@ -6,7 +6,7 @@ import { listTimezones } from "@/lib/timezones";
 import { PasswordForm } from "./password-form";
 import { SettingsForm } from "./settings-form";
 
-export const metadata = { title: "Ajustes · CRM Light" };
+export const metadata = { title: "Ajustes · CRM Opensource" };
 // Página de panel: depende de la sesión, bloquea en el servidor.
 export const instant = false;
 

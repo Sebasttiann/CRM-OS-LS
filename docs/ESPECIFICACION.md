@@ -1,4 +1,4 @@
-# CRM Light — Especificación técnica
+# CRM Opensource — Especificación técnica
 
 Agenda + agente de IA que atiende por mensajería, adaptable a cualquier negocio de servicios
 (dental, abogados, estética, talleres…). Pensada para que pueda instalarlo alguien que **no tiene

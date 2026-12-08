@@ -1,6 +1,6 @@
 @AGENTS.md
 
-# CRM Light — guía para Claude Code
+# CRM Opensource — guía para Claude Code
 
 Agenda + agente de IA por WhatsApp, adaptable a cualquier negocio de servicios.
 **La especificación completa está en `docs/ESPECIFICACION.md`: léela antes de cambiar el esquema, el agente o la instalación.**

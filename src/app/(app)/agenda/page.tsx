@@ -25,7 +25,7 @@ import {
 } from "@/scheduling/time";
 import { StatusActions } from "./status-actions";
 
-export const metadata = { title: "Agenda · CRM Light" };
+export const metadata = { title: "Agenda · CRM Opensource" };
 // Página de panel: depende de la sesión, bloquea en el servidor.
 export const instant = false;
 

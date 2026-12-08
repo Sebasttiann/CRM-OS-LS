@@ -23,7 +23,7 @@ import { MarkRead } from "../mark-read";
 import { ReplyBox } from "../reply-box";
 import { StagePicker } from "../stage-picker";
 
-export const metadata = { title: "Conversación · CRM Light" };
+export const metadata = { title: "Conversación · CRM Opensource" };
 // Página de panel: depende de la sesión, bloquea en el servidor.
 export const instant = false;
 

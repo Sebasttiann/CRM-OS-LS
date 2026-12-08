@@ -7,7 +7,7 @@ export const CRON_SECRET_PLACEHOLDER = "PEGA_AQUI_TU_CRON_SECRET";
 
 export function pgCronSql(baseUrl: string): string {
   const url = `${baseUrl.replace(/\/+$/, "")}/api/cron/tick`.replace(/'/g, "''");
-  return `-- CRM Light: llamar al tick cada minuto (recordatorios, agente pendiente y latido).
+  return `-- CRM Opensource: llamar al tick cada minuto (recordatorios, agente pendiente y latido).
 -- 1) Reemplaza ${CRON_SECRET_PLACEHOLDER} por el valor de CRON_SECRET de tu despliegue.
 -- 2) Supabase → SQL Editor → New query → pega esto → Run. Puedes ejecutarlo de nuevo sin problema.
 create extension if not exists pg_cron;

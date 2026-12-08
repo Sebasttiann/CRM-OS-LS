@@ -12,7 +12,7 @@ import { APPOINTMENT_STATUS } from "@/components/appointment-status";
 import { ButtonLink, Muted, Notice, PageHeader, SectionTitle } from "@/components/ui";
 import { NoteForm } from "../note-form";
 
-export const metadata = { title: "Contacto · CRM Light" };
+export const metadata = { title: "Contacto · CRM Opensource" };
 // Página de panel: depende de la sesión, bloquea en el servidor.
 export const instant = false;
 

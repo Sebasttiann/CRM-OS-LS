@@ -1,8 +1,8 @@
-# CRM Light — imagen para Docker, Coolify o cualquier VPS.
+# CRM Opensource — imagen para Docker, Coolify o cualquier VPS.
 # Al arrancar aplica las migraciones y llama al cron cada minuto (scripts/serve.ts).
 #
-#   docker build -t crm-light .
-#   docker run -p 3000:3000 --env-file .env crm-light
+#   docker build -t crm-opensource .
+#   docker run -p 3000:3000 --env-file .env crm-opensource
 
 FROM node:22-bookworm-slim AS deps
 WORKDIR /app

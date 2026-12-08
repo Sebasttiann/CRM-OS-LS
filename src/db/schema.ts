@@ -1,5 +1,5 @@
 /**
- * Esquema del CRM Light (20 tablas). Ver docs/ESPECIFICACION.md, punto 3.
+ * Esquema del CRM Opensource (20 tablas). Ver docs/ESPECIFICACION.md, punto 3.
  *
  * Reglas que NO se pueden expresar en Drizzle viven en una migración escrita a mano:
  *   drizzle/0001_constraints.sql  → extensión btree_gist y la restricción `no_double_booking`.

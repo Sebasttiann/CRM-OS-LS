@@ -1,4 +1,4 @@
-# CRM Light en un VPS: app + Postgres + Caddy (HTTPS automático con Let's Encrypt).
+# CRM Opensource en un VPS: app + Postgres + Caddy (HTTPS automático con Let's Encrypt).
 #
 # 1. Apunta tu dominio (registro A) a la IP del servidor.
 # 2. cp .env.docker.example .env   y completa los valores.

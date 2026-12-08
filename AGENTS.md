@@ -10,7 +10,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Instalar o adaptar este CRM
 
-CRM Light es un CRM con agenda y agente de IA para negocios de servicios, adaptable a cualquier rubro.
+CRM Opensource es un CRM con agenda y agente de IA para negocios de servicios, adaptable a cualquier rubro.
 
 - Si la persona quiere **instalarlo o desplegarlo** (PC, Vercel + Supabase o VPS), sigue
   `docs/INSTALAR-CON-IA.md` desde el principio, incluida su lista de seguridad.

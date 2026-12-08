@@ -1,5 +1,5 @@
 -- ─────────────────────────────────────────────────────────────
--- CRM Light — instalación manual de la base de datos
+-- CRM Opensource — instalación manual de la base de datos
 -- Archivo GENERADO con `npm run db:setup-sql`. No lo edites a mano.
 --
 -- Úsalo solo si el despliegue no pudo crear las tablas solo.

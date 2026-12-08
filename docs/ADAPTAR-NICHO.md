@@ -1,6 +1,6 @@
 # Adaptar el CRM a tu negocio
 
-CRM Light sirve para **negocios de servicios que atienden con cita**: clínicas dentales, estudios
+CRM Opensource sirve para **negocios de servicios que atienden con cita**: clínicas dentales, estudios
 jurídicos, estética y peluquerías, consultorios de psicología o nutrición, veterinarias, talleres,
 academias, consultorías, inmobiliarias y otros. Una instalación es un negocio.
 

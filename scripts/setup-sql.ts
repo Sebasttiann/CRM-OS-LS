@@ -21,7 +21,7 @@ export function buildSetupSql(folder = "./drizzle"): string {
   const journal = JSON.parse(readFileSync(`${folder}/meta/_journal.json`, "utf8")) as Journal;
   const parts: string[] = [
     "-- ─────────────────────────────────────────────────────────────",
-    "-- CRM Light — instalación manual de la base de datos",
+    "-- CRM Opensource — instalación manual de la base de datos",
     "-- Archivo GENERADO con `npm run db:setup-sql`. No lo edites a mano.",
     "--",
     "-- Úsalo solo si el despliegue no pudo crear las tablas solo.",

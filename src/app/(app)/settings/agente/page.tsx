@@ -12,7 +12,7 @@ import { getNicheContext } from "@/lib/niche-context";
 import { requireAdmin } from "@/lib/session";
 import { AgentForm } from "./agent-form";
 
-export const metadata = { title: "Agente · Ajustes · CRM Light" };
+export const metadata = { title: "Agente · Ajustes · CRM Opensource" };
 // Página de panel: depende de la sesión, bloquea en el servidor.
 export const instant = false;
 

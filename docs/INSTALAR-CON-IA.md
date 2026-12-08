@@ -1,4 +1,4 @@
-# Instalar CRM Light con un asistente de IA
+# Instalar CRM Opensource con un asistente de IA
 
 Funciona con Claude Code, Codex, Cursor u otro asistente que pueda leer el repositorio.
 

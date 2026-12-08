@@ -67,7 +67,7 @@ export function createLlmClient({ apiKey, baseUrl }: { apiKey: string; baseUrl?:
         res = await fetch(`${root}/audio/transcriptions`, {
           method: "POST",
           signal: AbortSignal.timeout(60_000),
-          headers: { authorization: `Bearer ${apiKey}`, "x-title": "CRM Light" },
+          headers: { authorization: `Bearer ${apiKey}`, "x-title": "CRM Opensource" },
           body: form,
         });
       } catch {
@@ -95,7 +95,7 @@ export function createLlmClient({ apiKey, baseUrl }: { apiKey: string; baseUrl?:
           headers: {
             "content-type": "application/json",
             authorization: `Bearer ${apiKey}`,
-            "x-title": "CRM Light",
+            "x-title": "CRM Opensource",
           },
           body: JSON.stringify({
             model,

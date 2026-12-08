@@ -12,7 +12,7 @@ import { Badge, ButtonLink, Card, cx } from "@/components/ui";
 import { AutoSubmitSelect } from "./auto-submit-select";
 import { ContactForm } from "./contact-form";
 
-export const metadata = { title: "Contactos · CRM Light" };
+export const metadata = { title: "Contactos · CRM Opensource" };
 // Página de panel: depende de la sesión, bloquea en el servidor.
 export const instant = false;
 

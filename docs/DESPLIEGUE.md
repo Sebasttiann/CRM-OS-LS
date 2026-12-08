@@ -1,4 +1,4 @@
-# Desplegar CRM Light
+# Desplegar CRM Opensource
 
 Si nunca desplegaste nada, usa la **Ruta A**. La Ruta B (probar en tu PC con `npm run local` o con
 Claude Code) está en el [README](../README.md).
@@ -136,8 +136,8 @@ Programa este comando a diario (cron del sistema) y guarda los archivos fuera de
 
 ¿Ya tienes Postgres o prefieres Supabase? Usa solo el `Dockerfile`:
 ```bash
-docker build -t crm-light .
-docker run -d -p 3000:3000 --env-file .env --name crm crm-light
+docker build -t crm-opensource .
+docker run -d -p 3000:3000 --env-file .env --name crm crm-opensource
 ```
 En ese caso el `.env` lleva `DATABASE_URL` y `APP_URL` en lugar de `DOMAIN` y `POSTGRES_PASSWORD`.
 

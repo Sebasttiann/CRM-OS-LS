@@ -8,7 +8,7 @@ import { requireAdmin } from "@/lib/session";
 import { disconnectWhatsappAction } from "./actions";
 import { WhatsappForm } from "./whatsapp-form";
 
-export const metadata = { title: "WhatsApp · Ajustes · CRM Light" };
+export const metadata = { title: "WhatsApp · Ajustes · CRM Opensource" };
 // Página de panel: depende de la sesión, bloquea en el servidor.
 export const instant = false;
 

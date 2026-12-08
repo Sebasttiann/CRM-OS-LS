@@ -6,7 +6,7 @@ import { requireStaff } from "@/lib/session";
 import { runSystemChecks, type CheckLevel } from "@/lib/system-checks";
 import { Card, ListBox, PageHeader, SectionTitle } from "@/components/ui";
 
-export const metadata = { title: "Estado del sistema · CRM Light" };
+export const metadata = { title: "Estado del sistema · CRM Opensource" };
 // Página de panel: depende de la sesión, bloquea en el servidor.
 export const instant = false;
 
