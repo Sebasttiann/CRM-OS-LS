@@ -13,7 +13,8 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 CRM Opensource es un CRM con agenda y agente de IA para negocios de servicios, adaptable a cualquier rubro.
 
 - Si la persona quiere **instalarlo o desplegarlo** (PC, Vercel + Supabase o VPS), sigue
-  `docs/INSTALAR-CON-IA.md` desde el principio, incluida su lista de seguridad.
+  `docs/INSTALAR-CON-IA.md` desde el principio: empieza por la entrevista del Paso 0 aunque no te la
+  pida, y no des la instalación por terminada sin su lista de seguridad y su prueba final.
 - Si quiere **adaptarlo a su negocio**, sigue `docs/ADAPTAR-NICHO.md`.
 - Nunca pidas claves o contraseñas por el chat ni las escribas en archivos que vayan a Git.
 - Para **cambiar el código**, lee antes las reglas del proyecto en `CLAUDE.md` y `docs/ESPECIFICACION.md`.

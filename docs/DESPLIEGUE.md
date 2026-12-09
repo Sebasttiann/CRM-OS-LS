@@ -70,6 +70,8 @@ Abre `docs/secretos.html` y deja la pestaña abierta.
 ### 4. Vercel
 1. En [vercel.com](https://vercel.com) → **Add New → Project** → importa tu repositorio.
 2. En **Environment Variables** agrega `DATABASE_URL` (paso 2) y `AUTH_SECRET`, `ENCRYPTION_KEY` y `CRON_SECRET` (paso 3).
+   **Guarda antes una copia de los tres secretos** (gestor de contraseñas o notas seguras): si Vercel
+   los marca como *Sensitive* ya no se pueden volver a leer, y el `CRON_SECRET` lo necesitas en el paso 7.
 3. **Deploy.** El build aplica solo las migraciones (crea las tablas) antes de compilar.
 
 Debes ver el build en verde y una URL como `https://tu-proyecto.vercel.app`.
@@ -84,9 +86,9 @@ Abre tu URL. Te lleva a `/setup`:
 2. Completa el asistente: nombre del negocio, **zona horaria** y nicho.
 
 ### 6. El agente
-En **Ajustes → Agente IA** pega tu clave de [OpenRouter](https://openrouter.ai), con un crédito pequeño, elige el modelo y pulsa **Probar conexión**. Activa el agente.
+En **Ajustes → Agente IA** elige el proveedor (por ejemplo [OpenRouter](https://openrouter.ai), con un crédito pequeño), pega tu clave, pulsa **Ver modelos disponibles**, elige uno y **Guardar**: el CRM prueba el modelo al guardar. Activa el agente.
 
-Prueba en el **Simulador**: escribe "quiero una cita". El agente debe ofrecer horarios y agendar.
+Prueba en el **Simulador**: escribe "quiero una cita". El agente debe ofrecer horarios, esperar a que elijas y agendar.
 
 ### 7. El cron (recordatorios)
 Vercel en su plan gratuito solo permite cron diarios, así que el minuto a minuto lo hace Supabase:
@@ -232,7 +234,10 @@ El cron ya corre dentro del contenedor: no configures nada más. Revisa **Estado
 | 3 | Todo funcionaba y ahora "no se pudo conectar a la base" | El proyecto gratuito de Supabase **se pausa** tras una semana sin uso. Reanúdalo desde su panel. |
 | 4 | Faltan variables o algo está en rojo | Abre **Estado del sistema**: lista lo que falta y cómo arreglarlo. |
 | 5 | El inicio de sesión o el `/setup` fallan con *Invalid origin* | La dirección de la barra del navegador no es la que la app considera suya. En Vercel, abre la dirección principal del proyecto (la de *Production*) y, si sigue igual, agrega `APP_URL=https://tu-direccion` en Environment Variables y redespliega. Si tienes dominio propio, `APP_URL` debe ser ese dominio. |
-| 6 | La IA responde 401 o 402 | Clave inválida o sin saldo. Revisa Ajustes → Agente IA → Probar conexión. |
+| 6 | La IA responde 401 o 402 | Clave inválida, sin saldo o de **otro proveedor** que el elegido (por ejemplo, una clave de OpenAI con OpenRouter seleccionado). Revisa Ajustes → Agente IA → Probar conexión. |
+| 6b | La IA responde 400 "invalid model" | El ID del modelo no es exacto. Usa **Ver modelos disponibles**: con OpenAI directo va sin prefijo (`gpt-4o-mini`); con OpenRouter, con prefijo (`openai/gpt-4o-mini`). |
+| 6c | "…respondió, pero no usó la herramienta de prueba" | Ese modelo no sabe usar herramientas y el agente no podría agendar. Elige otro. |
+| 6d | Un campo o pantalla nueva no aparece después de actualizar | Estás en una dirección vieja de un despliegue concreto. Abre la dirección de *Production* del proyecto (o tu dominio). |
 | 7 | El agente "no contesta" | Está desactivado, pausado en esa conversación o superó el tope diario de gasto (Ajustes → Agente IA). |
 | 8 | El webhook de WhatsApp no verifica | URL o secreto mal copiados en Zernio. Cópialos de nuevo desde Ajustes → WhatsApp. |
 | 9 | WhatsApp no deja responder | Pasaron más de 24 h desde el último mensaje del cliente. Solo se permiten plantillas aprobadas. |
