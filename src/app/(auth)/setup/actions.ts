@@ -1,6 +1,8 @@
 "use server";
 
+import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
+import { BRAND_TAG } from "@/lib/brand";
 import { eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import { getDb } from "@/db/client";
@@ -43,6 +45,7 @@ export async function completeSetupAction(
     console.error("[setup] no se pudo aplicar el nicho:", err instanceof Error ? err.message : err);
     return { error: "No se pudo guardar la configuración. Revisa el Estado del sistema." };
   }
+  updateTag(BRAND_TAG); // el login y las pestañas pasan a mostrar el negocio
 
   redirect("/");
 }

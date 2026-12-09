@@ -40,7 +40,7 @@ export function AdminForm() {
     <form onSubmit={onSubmit} className="space-y-4">
       <div>
         <p className="text-xs font-medium uppercase tracking-wide text-muted">Paso 1 de 2</p>
-        <h2 className="text-lg font-semibold">Crea tu cuenta de administrador</h2>
+        <h2 className="text-2xl font-semibold tracking-tight">Crea tu cuenta de administrador</h2>
         <p className="mt-1 text-sm text-muted">
           Será la única cuenta que puede entrar. Después de crearla, el registro se cierra.
         </p>

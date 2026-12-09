@@ -14,6 +14,8 @@ export type InstallState = {
   businessName: string | null;
   /** Color de marca (#rrggbb) o null. */
   brandColor: string | null;
+  /** Logo como "data URL" o null. */
+  logo: string | null;
 };
 
 export async function getInstallState(): Promise<InstallState> {
@@ -27,5 +29,6 @@ export async function getInstallState(): Promise<InstallState> {
     setupDone: Boolean(business?.setupCompletedAt),
     businessName: business?.name ?? null,
     brandColor: business?.brandColor ?? null,
+    logo: business?.logoUrl ?? null,
   };
 }

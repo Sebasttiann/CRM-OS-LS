@@ -24,8 +24,9 @@ import {
   type LocalDate,
 } from "@/scheduling/time";
 import { StatusActions } from "./status-actions";
+import { WeekScroll } from "./week-scroll";
 
-export const metadata = { title: "Agenda · CRM Opensource" };
+export const metadata = { title: "Agenda" };
 // Página de panel: depende de la sesión, bloquea en el servidor.
 export const instant = false;
 
@@ -198,11 +199,11 @@ export default async function AgendaPage({ searchParams }: PageProps<"/agenda">)
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_18rem]">
         {/* Cuadrícula semanal */}
         <Card className="overflow-hidden p-0">
-          <div className="overflow-x-auto">
+          <WeekScroll weekKey={weekKey}>
             <div className="min-w-[48rem]">
               {/* Cabecera de días */}
               <div className="grid grid-cols-[3.5rem_repeat(7,minmax(0,1fr))] border-b border-line">
-                <div className="grid place-items-center text-muted" aria-hidden="true">
+                <div data-hours className="sticky left-0 z-20 grid place-items-center bg-surface text-muted" aria-hidden="true">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
                 </div>
                 {days.map((d, i) => {
@@ -210,6 +211,7 @@ export default async function AgendaPage({ searchParams }: PageProps<"/agenda">)
                   return (
                     <Link
                       key={i}
+                      data-today={isToday ? "" : undefined}
                       href={`/agenda/nueva?fecha=${dateKey(d)}`}
                       title={`Nueva ${appt} este día`}
                       className={cx("border-l border-line py-3 text-center transition-colors hover:bg-surface-2", isToday && "bg-brand/5")}
@@ -224,7 +226,7 @@ export default async function AgendaPage({ searchParams }: PageProps<"/agenda">)
               {/* Cuerpo */}
               <div className="relative grid grid-cols-[3.5rem_repeat(7,minmax(0,1fr))]" style={{ height: gridHeight }}>
                 {/* Horas */}
-                <div className="relative">
+                <div className="sticky left-0 z-20 bg-surface">
                   {hours.map((h, i) => (
                     <span key={h} className="absolute right-2 -translate-y-1/2 text-[11px] tabular-nums text-muted" style={{ top: i * HOUR_PX }}>
                       {i === 0 ? "" : formatMinutes(h)}
@@ -316,7 +318,7 @@ export default async function AgendaPage({ searchParams }: PageProps<"/agenda">)
                 })}
               </div>
             </div>
-          </div>
+          </WeekScroll>
           {rows.length === 0 ? <p className="border-t border-line p-4 text-center text-sm text-muted">Sin {appt}s esta semana.</p> : null}
         </Card>
 

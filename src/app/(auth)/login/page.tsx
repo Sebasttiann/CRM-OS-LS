@@ -5,7 +5,7 @@ import { getInstallState } from "@/lib/install-state";
 import { getCurrentStaff } from "@/lib/session";
 import { LoginForm } from "./login-form";
 
-export const metadata = { title: "Iniciar sesión · CRM Opensource" };
+export const metadata = { title: "Iniciar sesión" };
 
 async function LoginGate() {
   await connection();

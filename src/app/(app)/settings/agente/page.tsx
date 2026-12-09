@@ -4,15 +4,15 @@ import { desc, eq } from "drizzle-orm";
 import { getDb } from "@/db/client";
 import { agentRuns, contacts, conversations } from "@/db/schema";
 import { Badge, ListBox, Muted, SectionTitle, type Tone } from "@/components/ui";
-import { DEFAULT_LLM_BASE_URL } from "@/agent/llm";
-import { getAgentSettings, resolveLlmCredentials, spentTodayCents } from "@/agent/settings";
+import { providerFromUrl } from "@/agent/providers";
+import { effectiveBaseUrl, getAgentSettings, modelPrices, resolveLlmCredentials, spentTodayCents } from "@/agent/settings";
 import { canEncrypt, maskSecret } from "@/lib/crypto";
 import { formatDateTime } from "@/lib/format";
 import { getNicheContext } from "@/lib/niche-context";
 import { requireAdmin } from "@/lib/session";
 import { AgentForm } from "./agent-form";
 
-export const metadata = { title: "Agente · Ajustes · CRM Opensource" };
+export const metadata = { title: "Agente · Ajustes" };
 // Página de panel: depende de la sesión, bloquea en el servidor.
 export const instant = false;
 
@@ -64,7 +64,9 @@ export default async function AgentSettingsPage() {
         values={settings}
         keyStatus={keyStatus}
         canStoreKey={canEncrypt()}
-        defaultBaseUrl={process.env.LLM_BASE_URL || DEFAULT_LLM_BASE_URL}
+        provider={providerFromUrl(effectiveBaseUrl(settings)).id}
+        baseUrl={effectiveBaseUrl(settings)}
+        prices={modelPrices(settings)}
       />
 
       <p className="max-w-2xl text-sm text-muted">
@@ -73,7 +75,7 @@ export default async function AgentSettingsPage() {
       </p>
 
       <section className="space-y-4">
-        <SectionTitle description={`Gasto de hoy: ${(spent / 100).toFixed(2)} USD de ${(settings.dailyBudgetCents / 100).toFixed(2)} USD (según lo que informa el proveedor).`}>
+        <SectionTitle description={`Gasto de hoy: ${(spent / 100).toFixed(2)} USD de ${(settings.dailyBudgetCents / 100).toFixed(2)} USD (${providerFromUrl(effectiveBaseUrl(settings)).reportsCost ? "según lo que informa el proveedor" : "estimado con el precio por millón de tokens"}).`}>
           Últimas respuestas del agente
         </SectionTitle>
         {runs.length === 0 ? (

@@ -6,7 +6,7 @@ import { requireAdmin } from "@/lib/session";
 import { getBusiness } from "@/scheduling/availability";
 import { ServiceForm } from "./service-form";
 
-export const metadata = { title: "Servicios · Base de conocimiento · CRM Opensource" };
+export const metadata = { title: "Servicios · Base de conocimiento" };
 // Página de panel: depende de la sesión, bloquea en el servidor.
 export const instant = false;
 

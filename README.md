@@ -20,7 +20,7 @@ veterinarias · talleres · academias · consultorías · inmobiliarias · y otr
 - **Simulador** para probar todo sin conectar ningún canal.
 - **Adaptable a tu nicho:** paquetes incluidos (dental, abogados, general), generador con IA, o el
   tuyo. Ver [Adaptar a tu negocio](docs/ADAPTAR-NICHO.md).
-- Tu color de marca, modo claro y oscuro, y uso desde el celular.
+- Tu logo y color de marca, modo claro y oscuro, y uso desde el celular.
 
 ## Instalarlo con ayuda de una IA
 
@@ -71,6 +71,9 @@ horaria y nicho). Incluye datos de demostración. La base es un Postgres embebid
 | VPS con Coolify | Desde GitHub con el `Dockerfile` | Incluido |
 
 Guía paso a paso y errores frecuentes: **[docs/DESPLIEGUE.md](docs/DESPLIEGUE.md)**.
+
+¿Olvidaste la contraseña? No necesitas correo: sigue
+[Olvidé mi contraseña](docs/DESPLIEGUE.md#olvidé-mi-contraseña).
 
 ## Seguridad: antes de usarlo con clientes
 

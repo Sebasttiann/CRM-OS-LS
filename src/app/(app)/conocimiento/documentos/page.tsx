@@ -7,7 +7,7 @@ import { requireAdmin } from "@/lib/session";
 import { DocumentActions } from "../document-actions";
 import { TextForm, UploadForm } from "../forms";
 
-export const metadata = { title: "Documentos · Base de conocimiento · CRM Opensource" };
+export const metadata = { title: "Documentos · Base de conocimiento" };
 // Página de panel: depende de la sesión, bloquea en el servidor.
 export const instant = false;
 

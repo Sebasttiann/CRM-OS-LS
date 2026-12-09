@@ -1,11 +1,13 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
+import { BRAND_TAG } from "@/lib/brand";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { getDb } from "@/db/client";
 import { businessSettings } from "@/db/schema";
 import type { FormState } from "@/lib/form-state";
+import { isValidLogo } from "@/lib/logo";
 import { requireAdmin } from "@/lib/session";
 import { isValidTimezone } from "@/lib/timezones";
 
@@ -21,6 +23,7 @@ const settingsSchema = z.object({
   min_notice_hours: int(0, 168, "El aviso mínimo va de 0 a 168 horas."),
   booking_window_days: int(1, 365, "La ventana de reserva va de 1 a 365 días."),
   cancel_min_hours: int(0, 168, "El plazo de cancelación va de 0 a 168 horas."),
+  reschedule_min_hours: int(0, 168, "El plazo para reagendar va de 0 a 168 horas."),
 });
 
 export async function saveSettingsAction(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -37,5 +40,16 @@ export async function saveSettingsAction(_prev: FormState, formData: FormData): 
 
   // Refresca el encabezado (nombre del negocio) y el formulario con lo recién guardado.
   revalidatePath("/", "layout");
+  updateTag(BRAND_TAG); // login y pestañas
+  return { ok: true };
+}
+
+/** Guarda (o quita, con null) el logo que el navegador ya redujo. */
+export async function saveLogoAction(logo: string | null): Promise<FormState> {
+  await requireAdmin();
+  if (logo !== null && !isValidLogo(logo)) return { error: "Esa imagen no se puede usar como logo. Prueba con otra." };
+  await getDb().update(businessSettings).set({ logoUrl: logo }).where(eq(businessSettings.id, true));
+  revalidatePath("/", "layout");
+  updateTag(BRAND_TAG);
   return { ok: true };
 }

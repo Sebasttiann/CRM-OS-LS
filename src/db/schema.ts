@@ -106,7 +106,12 @@ export type BookingPolicy = {
   min_notice_hours: number;
   booking_window_days: number;
   cancel_min_hours: number;
+  /** Opcional: las instalaciones anteriores no lo tienen guardado. */
+  reschedule_min_hours?: number;
 };
+
+/** Menor que el de cancelación: el recordatorio sale 24 h antes y debe permitir reagendar. */
+export const DEFAULT_RESCHEDULE_MIN_HOURS = 3;
 
 export const DEFAULT_BOOKING_POLICY: BookingPolicy = {
   slot_step_min: 15,
@@ -585,6 +590,9 @@ export const agentConfig = pgTable(
     llmApiKeyEncrypted: text("llm_api_key_encrypted"),
     /** URL de la API compatible con OpenAI. Vacío = LLM_BASE_URL u OpenRouter. */
     llmBaseUrl: text("llm_base_url"),
+    /** Precio del modelo (USD por millón de tokens) para estimar el gasto si el proveedor no lo informa. */
+    llmPriceInPerM: numeric("llm_price_in_per_m", { precision: 12, scale: 6 }),
+    llmPriceOutPerM: numeric("llm_price_out_per_m", { precision: 12, scale: 6 }),
   },
   (t) => [check("agent_config_single_row", sql`${t.id}`)],
 );

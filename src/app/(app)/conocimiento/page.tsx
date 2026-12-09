@@ -7,7 +7,7 @@ import { requireAdmin } from "@/lib/session";
 import { deleteFaqAction } from "./actions";
 import { FaqForm } from "./faq-form";
 
-export const metadata = { title: "Base de conocimiento · CRM Opensource" };
+export const metadata = { title: "Base de conocimiento" };
 // Página de panel: depende de la sesión, bloquea en el servidor.
 export const instant = false;
 

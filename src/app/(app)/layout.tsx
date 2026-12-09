@@ -5,12 +5,14 @@ import { connection } from "next/server";
 import { and, asc, eq, gt, inArray } from "drizzle-orm";
 import { getDb } from "@/db/client";
 import { appointments, contacts, services } from "@/db/schema";
+import { BrandMark } from "@/components/brand-mark";
 import { Icon, MobileNav, PageTransition, Sidebar, type NavLink, type NextAppointment } from "@/components/app-nav";
 import { totalUnread } from "@/crm/inbox";
 import { brandStyle } from "@/lib/color";
 import { formatDateTime } from "@/lib/format";
 import { getInstallState } from "@/lib/install-state";
 import { getNicheContext } from "@/lib/niche-context";
+import { PRODUCT_NAME } from "@/lib/brand";
 import { requireStaff } from "@/lib/session";
 import { ACTIVE_STATUSES } from "@/scheduling/availability";
 import { LogoutButton } from "./logout-button";
@@ -50,7 +52,7 @@ async function Shell({ children }: { children: ReactNode }) {
     ...(me.role === "admin" ? [{ href: "/conocimiento", label: "Base de conocimiento" }, { href: "/settings", label: "Ajustes" }] : []),
     { href: "/status", label: "Estado" },
   ];
-  const name = state.businessName ?? "CRM Opensource";
+  const name = state.businessName ?? PRODUCT_NAME;
   const initial = name.trim().charAt(0).toUpperCase() || "C";
   const next: NextAppointment = upcoming
     ? {
@@ -67,13 +69,13 @@ async function Shell({ children }: { children: ReactNode }) {
       <a href="#contenido" className="sr-only z-[60] rounded-xl bg-brand px-4 py-2 text-brand-fg focus:not-sr-only focus:fixed focus:left-3 focus:top-3">
         Saltar al contenido
       </a>
-      <Sidebar business={{ name, initial }} main={main} tools={tools} next={next} />
+      <Sidebar business={{ name, initial, logo: state.logo }} main={main} tools={tools} next={next} />
 
       <div className="flex min-w-0 flex-1 flex-col overflow-x-clip">
         <header className="sticky top-0 z-30 border-b border-line bg-canvas/80 backdrop-blur-md">
           <div className="mx-auto flex h-16 w-full max-w-6xl items-center gap-3 px-4 sm:px-6">
             <Link href="/" className="flex min-w-0 items-center gap-2.5 lg:hidden">
-              <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-xl bg-brand text-sm font-bold text-brand-fg">{initial}</span>
+              <BrandMark logo={state.logo} initial={initial} className="size-9 text-sm" />
               <strong className="truncate">{name}</strong>
             </Link>
             <div className="ml-auto flex items-center gap-2">

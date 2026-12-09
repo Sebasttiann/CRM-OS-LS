@@ -29,7 +29,7 @@ nada instalado**.
 | ORM / migraciones | Drizzle | SQL claro, migraciones versionadas |
 | Base de datos | Postgres (Supabase recomendado) | Portable |
 | Auth | better-auth sobre el mismo Postgres | No depende de Supabase Auth |
-| IA | API compatible con OpenAI (OpenRouter por defecto) | Un solo cliente, cualquier modelo |
+| IA | API compatible con OpenAI: OpenRouter, OpenAI, Groq, DeepSeek, Gemini u otra (`src/agent/providers.ts`) | Un solo cliente; cada proveedor define su URL, si informa el costo (si no, se estima con el precio por millón) y si transcribe audios |
 | WhatsApp | Adaptadores: `simulator`, `zernio`, `meta` | Intercambiables |
 | Tiempo real | Polling cada pocos segundos (SSE después) | Sin servicios extra |
 | Tareas programadas | `POST /api/cron/tick` cada minuto | Lo llama `pg_cron`, Vercel Cron o el servidor |
@@ -399,7 +399,8 @@ Máximo `max_tool_rounds` rondas por turno.
 | `ver_disponibilidad` | `service_id`, `resource_id?`, `desde`, `hasta?`, `franja?` | Llama al motor de horarios. **Guarda cada horario en `slot_offers`** (vencen en ~30 min) y devuelve `offer_id` + hora legible |
 | `crear_cita` | `offer_id` | Valida oferta vigente, de esta conversación y sin usar → crea la cita. Si el hueco se ocupó: devuelve `slot_taken` + horarios nuevos |
 | `mis_citas` | — | Próximas citas de **este** contacto |
-| `reagendar_cita` | `appointment_id`, `offer_id` | Solo citas propias, solo con una oferta vigente |
+| `confirmar_cita` | `appointment_id` | Solo citas propias; marca la asistencia como confirmada y el servidor avisa |
+| `reagendar_cita` | `appointment_id`, `offer_id` | Solo citas propias, solo con una oferta vigente; respeta `reschedule_min_hours` (3 por defecto, independiente de la cancelación), si no cumple → deriva |
 | `cancelar_cita` | `appointment_id`, `motivo` | Solo citas propias; respeta `cancel_min_hours`, si no cumple → deriva |
 | `actualizar_contacto` | `nombre?`, `email?`, `campos?` | Valida contra los `custom_fields` del paquete de nicho |
 | `registrar_nota` | `texto` | Crea una actividad visible para el equipo |
@@ -409,7 +410,7 @@ Máximo `max_tool_rounds` rondas por turno.
 
 ### Reglas que no se negocian (cada una con su prueba automática)
 
-1. **Solo se reserva un horario que se ofreció** (`slot_offers`). El modelo no inventa horas.
+1. **Solo se reserva un horario que se ofreció** (`slot_offers`). El modelo no inventa horas. Y solo después de que el cliente lo vio: una oferta creada en el mismo turno se rechaza con `esperar_eleccion` (un botón «Reagendar» sin día ni hora no es una elección).
 2. **Nunca se confirma una cita que no se creó.** El texto de confirmación lo arma el servidor
    con los datos reales de la cita, no el modelo.
 3. **Dos citas activas no se solapan** (restricción `no_double_booking` en la base).
@@ -440,7 +441,7 @@ Webhook (Zernio/Meta) ──► verificar firma ──► insertar webhook_event
 
 /api/cron/tick  (cada minuto; protegido con CRON_SECRET)
    └─► reintentar jobs colgados
-   └─► enviar recordatorios (24 h y 2 h antes) — plantilla si la ventana está cerrada
+   └─► enviar recordatorios (24 h y 2 h antes) — plantilla si la ventana está cerrada (la de 2 h solo si aún se puede reagendar)
    └─► marcar latido del cron (lo muestra la pantalla "Estado del sistema")
 ```
 
@@ -507,6 +508,8 @@ canal conectado, último latido del cron, última respuesta del agente. Cada ❌
 ### Seguridad y buenas prácticas
 
 - Nunca pegar claves en un chat ni mostrarlas en pantalla; revocar las que se hayan expuesto.
+- Contraseña olvidada: pantalla `/recuperar`, activa solo con la variable `RECOVERY_CODE` (20+
+  caracteres, un solo uso, 10 intentos cada 15 min). Cambia una cuenta existente; nunca registra.
 - `.env` nunca se sube a GitHub.
 - Datos de salud o legales: cada quien es responsable de su instalación; aviso visible en el README.
 - Revisar qué respaldos incluye el plan de la base de datos y configurarlos.
@@ -518,5 +521,14 @@ canal conectado, último latido del cron, última respuesta del agente. Cada ❌
 - **Logotipo:** subir el logo del negocio (hoy se usa la inicial sobre el color de marca).
 - **Personal:** invitar a más usuarios además del administrador.
 - **Archivos:** guardar copias de los adjuntos que llegan por chat.
+- **Plantilla propia para el aviso de 2 h:** hoy los avisos de 24 h y 2 h comparten la misma plantilla (`reminders.ts`), que invita a reagendar y por eso el de 2 h no sale si ya venció el plazo. Un segundo campo (sin botones, «Te esperamos…») lo haría salir siempre; si queda vacío, todo sigue igual.
+- **Campañas de marketing por WhatsApp:** hoy una plantilla `MARKETING` (por ejemplo, 20% de descuento en blanqueamiento) solo se envía a mano, contacto por contacto, desde el botón **Plantillas** de la Bandeja. Una función de campañas necesitaría:
+  - Elegir un **segmento** de contactos (por ejemplo, última visita hace más de 6 meses o con cierto servicio) y una plantilla aprobada.
+  - **Consentimiento:** un campo en el contacto que indique que aceptó recibir promociones (Meta lo exige) y excluir a quien no lo tenga o pidió no recibir más.
+  - **Límite diario y ritmo de envío**, porque Meta limita los mensajes de marketing por persona y baja la calidad del número si hay bloqueos o reportes.
+  - **Registro por contacto** (enviado, entregado, leído, respondió, agendó) con las actualizaciones que ya llegan por el webhook de Zernio.
+  - Variables rellenadas por el sistema (nombre, servicio) y no escritas a mano.
+  - Aviso del costo estimado antes de enviar (las plantillas de marketing cuestan más que las de utilidad).
+  - Hacerlo con tabla nueva y RLS activado, y que cada envío pase por el mismo camino que ya garantiza que un mensaje se registre una sola vez. Hasta que un negocio lo pida, se mantiene el envío manual.
 
 Todo estilo repetido vive en `src/components/ui.tsx` y los colores en `globals.css`.

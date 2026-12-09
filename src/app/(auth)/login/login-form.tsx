@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 import { Button, Field, FormMessage, TextInput } from "@/components/form";
@@ -33,8 +34,11 @@ export function LoginForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-4">
-      <h2 className="text-lg font-semibold">Iniciar sesión</h2>
+    <form onSubmit={onSubmit} className="space-y-5">
+      <div>
+        <h2 className="text-2xl font-semibold tracking-tight">Iniciar sesión</h2>
+        <p className="mt-1 text-sm text-muted">Entra con tu correo para ver tu agenda y tus conversaciones.</p>
+      </div>
       <Field label="Correo">
         <TextInput name="email" type="email" autoComplete="email" required autoFocus />
       </Field>
@@ -45,6 +49,11 @@ export function LoginForm() {
       <Button type="submit" busy={busy} className="w-full">
         {busy ? "Entrando…" : "Entrar"}
       </Button>
+      <p className="border-t border-line pt-4 text-center text-sm">
+        <Link href="/recuperar" className="text-muted underline underline-offset-2 hover:text-foreground">
+          ¿Olvidaste tu contraseña?
+        </Link>
+      </p>
     </form>
   );
 }

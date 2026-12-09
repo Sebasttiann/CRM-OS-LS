@@ -14,7 +14,7 @@ import { requireStaff } from "@/lib/session";
 import { ACTIVE_STATUSES } from "@/scheduling/availability";
 import { addDays, dateKey, localDateOf, startOfLocalDay, startOfWeek, wallClock, weekdayOf } from "@/scheduling/time";
 
-export const metadata = { title: "Inicio · CRM Opensource" };
+export const metadata = { title: "Inicio" };
 // Página de panel: depende de la sesión, bloquea en el servidor.
 export const instant = false;
 

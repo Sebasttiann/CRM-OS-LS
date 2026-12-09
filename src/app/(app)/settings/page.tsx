@@ -3,10 +3,11 @@ import { getDb } from "@/db/client";
 import { businessSettings, DEFAULT_BOOKING_POLICY } from "@/db/schema";
 import { requireAdmin } from "@/lib/session";
 import { listTimezones } from "@/lib/timezones";
+import { LogoForm } from "./logo-form";
 import { PasswordForm } from "./password-form";
 import { SettingsForm } from "./settings-form";
 
-export const metadata = { title: "Ajustes · CRM Opensource" };
+export const metadata = { title: "Ajustes" };
 // Página de panel: depende de la sesión, bloquea en el servidor.
 export const instant = false;
 
@@ -18,6 +19,8 @@ export default async function SettingsPage() {
 
   return (
     <div className="space-y-6">
+      <LogoForm logo={business.logoUrl} initial={business.name.trim().charAt(0).toUpperCase() || "C"} />
+      <hr className="max-w-xl border-line" />
       <SettingsForm
         timezones={listTimezones()}
         values={{

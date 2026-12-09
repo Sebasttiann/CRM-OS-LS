@@ -7,7 +7,7 @@ import { getNicheContext } from "@/lib/niche-context";
 import { requireStaff } from "@/lib/session";
 import { PipelineBoard } from "./pipeline-board";
 
-export const metadata = { title: "Pipeline · CRM Opensource" };
+export const metadata = { title: "Pipeline" };
 // Página de panel: depende de la sesión, bloquea en el servidor.
 export const instant = false;
 

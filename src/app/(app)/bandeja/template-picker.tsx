@@ -59,7 +59,7 @@ export function TemplatePicker({ conversationId, contactName, onClose }: { conve
   }
 
   return (
-    <div className="animate-pop max-h-80 space-y-2 overflow-y-auto rounded-xl border border-line bg-surface p-3">
+    <div className="animate-pop max-h-52 sm:max-h-80 space-y-2 overflow-y-auto rounded-xl border border-line bg-surface p-3">
       {!list ? <p className="text-sm text-muted">Cargando plantillas…</p> : null}
       {list && !list.length && !error ? (
         <p className="text-sm text-muted">No tienes plantillas aprobadas. Créalas en Zernio → WhatsApp → Templates y espera la aprobación de Meta.</p>

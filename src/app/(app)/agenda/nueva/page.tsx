@@ -13,7 +13,7 @@ import { addDays, dateKey, localDateOf, parseDateKey, startOfLocalDay } from "@/
 import { buttonClass, cardClass, cx, EmptyState, Notice, PageHeader } from "@/components/ui";
 import { BookForm } from "./book-form";
 
-export const metadata = { title: "Nueva cita · CRM Opensource" };
+export const metadata = { title: "Nueva cita" };
 // Página de panel: depende de la sesión, bloquea en el servidor.
 export const instant = false;
 

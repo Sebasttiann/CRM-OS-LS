@@ -8,13 +8,14 @@
  *  - Una cita ajena, una oferta ajena o un argumento inválido devuelven error, no se ejecutan.
  */
 import { searchDocuments } from "@/knowledge/search";
-import { and, asc, eq, gt, ilike, inArray, or, sql } from "drizzle-orm";
+import { and, asc, eq, gt, ilike, inArray, isNull, or, sql } from "drizzle-orm";
 import { z } from "zod";
 import type { Db } from "@/db/client";
 import {
   appointments,
   contacts,
   conversations,
+  DEFAULT_RESCHEDULE_MIN_HOURS,
   knowledgeEntries,
   pipelineStages,
   resources,
@@ -44,7 +45,12 @@ export type ToolContext = {
   now: Date;
   /** Mensajes que el SERVIDOR envía al cliente (confirmaciones, traspaso), en orden. */
   outbox: string[];
-  state: { appointmentsCreated: string[]; handoff: boolean };
+  state: {
+    appointmentsCreated: string[];
+    handoff: boolean;
+    /** Ofertas creadas en ESTE turno: el cliente aún no las vio, así que no se pueden reservar todavía. */
+    offeredThisTurn: Set<string>;
+  };
 };
 
 type ToolResult = Record<string, unknown>;
@@ -102,6 +108,7 @@ async function offerSlots(
       })),
     )
     .returning();
+  for (const r of rows) ctx.state.offeredThisTurn.add(r.id);
   return rows.map((r) => ({
     offer_id: r.id,
     cuando: describeWhen(r.startsAt, ctx.timezone),
@@ -138,8 +145,8 @@ async function ownAppointment(ctx: ToolContext, appointmentId: string) {
   return { appt } as const;
 }
 
-function withinCancelWindow(ctx: ToolContext, startsAt: Date) {
-  return startsAt.getTime() - ctx.now.getTime() < ctx.policy.cancel_min_hours * HOUR;
+function startsWithin(ctx: ToolContext, startsAt: Date, hours: number) {
+  return startsAt.getTime() - ctx.now.getTime() < hours * HOUR;
 }
 
 async function contactFirstName(ctx: ToolContext) {
@@ -147,11 +154,48 @@ async function contactFirstName(ctx: ToolContext) {
   return c?.name?.split(" ")[0] ?? "";
 }
 
+/** ¿Se le ofreció al cliente esta misma hora y servicio en un turno anterior de esta conversación? */
+async function seenBefore(ctx: ToolContext, offer: typeof slotOffers.$inferSelect) {
+  const rows = await ctx.db
+    .select({ id: slotOffers.id })
+    .from(slotOffers)
+    .where(
+      and(
+        eq(slotOffers.conversationId, ctx.conversationId),
+        eq(slotOffers.serviceId, offer.serviceId),
+        eq(slotOffers.startsAt, offer.startsAt),
+        gt(slotOffers.expiresAt, new Date(ctx.now.getTime() - OFFER_TTL_MIN * 60_000)),
+      ),
+    );
+  return rows.some((r) => !ctx.state.offeredThisTurn.has(r.id));
+}
+
+/** Horarios ofrecidos en turnos anteriores que siguen vigentes (para recordárselos al modelo). */
+export async function pendingOffers(db: Db, conversationId: string, now: Date, timezone: string) {
+  const rows = await db
+    .select({ id: slotOffers.id, startsAt: slotOffers.startsAt, service: services.name })
+    .from(slotOffers)
+    .innerJoin(services, eq(services.id, slotOffers.serviceId))
+    .where(and(eq(slotOffers.conversationId, conversationId), isNull(slotOffers.usedAt), gt(slotOffers.expiresAt, now)))
+    .orderBy(asc(slotOffers.startsAt))
+    .limit(12);
+  return rows.map((r) => `- ${r.service}, ${describeWhen(r.startsAt, timezone)} (offer_id ${r.id})`);
+}
+
 /** Reserva una oferta y deja la confirmación (armada por el servidor) en la bandeja de salida. */
 async function bookOffer(ctx: ToolContext, offerId: string, verb: "agendada" | "reagendada") {
   const check = await validOffer(ctx, offerId);
   if ("error" in check) return { error: check.error };
   const { offer } = check;
+  // Un horario solo se reserva si el cliente pudo verlo y elegirlo: no en el mismo turno en que se ofreció,
+  // salvo que esa misma hora ya se le hubiera ofrecido en un turno anterior (el modelo volvió a consultar).
+  if (ctx.state.offeredThisTurn.has(offer.id) && !(await seenBefore(ctx, offer))) {
+    return {
+      resultado: "esperar_eleccion",
+      instruccion:
+        "El cliente todavía no vio estos horarios. Preséntaselos en un mensaje (2 a 4 opciones) y espera a que elija. Reserva solo en tu siguiente respuesta, con el offer_id que elija.",
+    };
+  }
   try {
     const appt = await bookAppointment(ctx.db, {
       contactId: ctx.contactId,
@@ -192,7 +236,7 @@ async function bookOffer(ctx: ToolContext, offerId: string, verb: "agendada" | "
   }
 }
 
-/* ───────── Las 11 herramientas ───────── */
+/* ───────── Las 12 herramientas ───────── */
 
 const uuid = z.uuid();
 const dateKey = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Formato AAAA-MM-DD");
@@ -280,16 +324,33 @@ export const TOOLS = [
     },
   }),
   tool({
+    name: "confirmar_cita",
+    description:
+      "Marca como confirmada una cita de esta persona. Úsalo cuando confirme que asistirá (por ejemplo, responde \"Confirmo\" a un recordatorio).",
+    schema: z.object({ appointment_id: uuid }),
+    async run(ctx, args) {
+      const own = await ownAppointment(ctx, args.appointment_id);
+      if ("error" in own) return { error: own.error };
+      if (own.appt.status === "confirmed") return { resultado: "ya_estaba_confirmada" };
+      await setAppointmentStatus(ctx.db, own.appt.id, "confirmed", null, "agent");
+      const name = await contactFirstName(ctx);
+      const text = `✅ Gracias${name ? `, ${name}` : ""}: tu asistencia a la cita de ${own.appt.serviceName} del ${describeWhen(own.appt.startsAt, ctx.timezone)} quedó confirmada.`;
+      ctx.outbox.push(text);
+      return { resultado: "confirmada", confirmacion_enviada: text, instruccion: "El sistema ya avisó. No repitas fecha ni hora." };
+    },
+  }),
+  tool({
     name: "reagendar_cita",
     description: "Mueve una cita de esta persona a un horario ofrecido (offer_id de ver_disponibilidad).",
     schema: z.object({ appointment_id: uuid, offer_id: uuid }),
     async run(ctx, args) {
       const own = await ownAppointment(ctx, args.appointment_id);
       if ("error" in own) return { error: own.error };
-      if (withinCancelWindow(ctx, own.appt.startsAt)) {
+      const limit = ctx.policy.reschedule_min_hours ?? DEFAULT_RESCHEDULE_MIN_HOURS;
+      if (startsWithin(ctx, own.appt.startsAt, limit)) {
         return {
           resultado: "fuera_de_plazo",
-          instruccion: `Faltan menos de ${ctx.policy.cancel_min_hours} h: no se puede cambiar por aquí. Usa derivar_a_humano.`,
+          instruccion: `Faltan menos de ${limit} h: no se puede cambiar por aquí. Usa derivar_a_humano.`,
         };
       }
       const booked = await bookOffer(ctx, args.offer_id, "reagendada");
@@ -305,7 +366,7 @@ export const TOOLS = [
     async run(ctx, args) {
       const own = await ownAppointment(ctx, args.appointment_id);
       if ("error" in own) return { error: own.error };
-      if (withinCancelWindow(ctx, own.appt.startsAt)) {
+      if (startsWithin(ctx, own.appt.startsAt, ctx.policy.cancel_min_hours)) {
         return {
           resultado: "fuera_de_plazo",
           instruccion: `Faltan menos de ${ctx.policy.cancel_min_hours} h: no se puede cancelar por aquí. Usa derivar_a_humano.`,

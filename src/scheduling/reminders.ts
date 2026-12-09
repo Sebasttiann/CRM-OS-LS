@@ -2,11 +2,12 @@
  * Recordatorios de cita: 24 h y 2 h antes (columnas reminder_24h_sent_at / reminder_2h_sent_at).
  * Dentro de la ventana de 24 h de WhatsApp se envía texto; fuera, la plantilla aprobada que se
  * configure en Ajustes → WhatsApp. Si no se puede enviar, queda anotado en la ficha del contacto.
+ * La plantilla invita a reagendar, así que a las 2 h no se envía si ya venció el plazo para hacerlo.
  */
 import { and, desc, eq, gt, inArray, isNull, lte, or } from "drizzle-orm";
 import { saveOutbound } from "@/crm/messaging";
 import type { Db } from "@/db/client";
-import { appointments, contacts, conversations, services } from "@/db/schema";
+import { appointments, contacts, conversations, DEFAULT_RESCHEDULE_MIN_HOURS, services } from "@/db/schema";
 import { canSendFreeText, getAdapter } from "@/channels";
 import { getZernioConnection } from "@/channels/connection";
 import { logActivity } from "@/crm/activities";
@@ -22,6 +23,7 @@ export async function sendDueReminders(db: Db, now = new Date()): Promise<Remind
   const summary: ReminderSummary = { sent: 0, skipped: 0, failed: 0 };
   const { business, words } = await getNicheContext(db);
   const tz = business.timezone;
+  const rescheduleLimit = (business.bookingPolicy.reschedule_min_hours ?? DEFAULT_RESCHEDULE_MIN_HOURS) * HOUR;
 
   const due = await db
     .select({
@@ -30,6 +32,7 @@ export async function sendDueReminders(db: Db, now = new Date()): Promise<Remind
       createdAt: appointments.createdAt,
       r24: appointments.reminder24hSentAt,
       r2: appointments.reminder2hSentAt,
+      status: appointments.status,
       contactId: contacts.id,
       contactName: contacts.fullName,
       optedOut: contacts.optedOut,
@@ -71,7 +74,11 @@ export async function sendDueReminders(db: Db, now = new Date()): Promise<Remind
 
     const first = a.contactName?.split(" ")[0] ?? "";
     const when = describeWhen(a.startsAt, tz);
-    const text = `Hola${first ? ` ${first}` : ""}, te recordamos tu ${words.appointment.toLowerCase()} de ${a.service} el ${when}. Si no puedes asistir, respóndenos este mensaje.`;
+    const intro = `Hola${first ? ` ${first}` : ""}, te recordamos tu ${words.appointment.toLowerCase()}: ${a.service}, ${when}.`;
+    // Mismo texto que la plantilla `recordatorio_cita`: pide confirmar o reagendar.
+    const askText = `${intro}\n\n¿Nos confirmas tu asistencia? Si no puedes venir, con gusto te ayudamos a reagendar para otro día.`;
+    // En texto libre solo se pide confirmar en el de 24 h y a quien aún no lo hizo.
+    const text = kind === "24h" && a.status !== "confirmed" ? askText : `${intro} Te esperamos. Si no puedes asistir, respóndenos este mensaje.`;
 
     const convs = await db
       .select()
@@ -94,6 +101,15 @@ export async function sendDueReminders(db: Db, now = new Date()): Promise<Remind
       if (canSendFreeText(conv.provider, conv.lastInboundAt, now)) {
         sent = await adapter.sendText({ externalConversationId: conv.externalId, to: null, text });
       } else {
+        if (kind === "2h" && left < rescheduleLimit) {
+          await logActivity(db, {
+            contactId: a.contactId,
+            kind: "system",
+            body: `Recordatorio (2h) no enviado: pasaron más de 24 h desde su último mensaje y la plantilla invita a reagendar, pero ya venció el plazo para hacerlo.`,
+          });
+          summary.skipped++;
+          continue;
+        }
         const template = (await getZernioConnection(db))?.settings.reminderTemplate;
         if (conv.channel !== "whatsapp" || !template || !adapter.sendTemplate) {
           await logActivity(db, {
@@ -108,7 +124,7 @@ export async function sendDueReminders(db: Db, now = new Date()): Promise<Remind
           externalConversationId: conv.externalId,
           template: { name: template.name, language: template.language, params: [first || "hola", `${a.service}, ${when}`] },
         });
-        body = `[Plantilla ${template.name}] ${text}`;
+        body = `[Plantilla ${template.name}] ${askText}`;
       }
       await saveOutbound(db, {
         conversationId: conv.id,

@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import type { BookingPolicy } from "@/db/schema";
+import { DEFAULT_RESCHEDULE_MIN_HOURS, type BookingPolicy } from "@/db/schema";
 import { Field, FormMessage, SubmitButton, TextInput, inputClass } from "@/components/form";
 import { saveSettingsAction } from "./actions";
 
@@ -52,7 +52,7 @@ export function SettingsForm({ values, timezones }: Props) {
             ))}
           </select>
         </Field>
-        <div className="grid grid-cols-3 gap-4">
+        <div className="grid grid-cols-2 gap-4">
           <Field label="Aviso mínimo (horas)">
             <TextInput name="min_notice_hours" type="number" min={0} max={168} defaultValue={values.policy.min_notice_hours} required />
           </Field>
@@ -61,6 +61,9 @@ export function SettingsForm({ values, timezones }: Props) {
           </Field>
           <Field label="Cancelar hasta (horas antes)">
             <TextInput name="cancel_min_hours" type="number" min={0} max={168} defaultValue={values.policy.cancel_min_hours} required />
+          </Field>
+          <Field label="Reagendar hasta (horas antes)">
+            <TextInput name="reschedule_min_hours" type="number" min={0} max={168} defaultValue={values.policy.reschedule_min_hours ?? DEFAULT_RESCHEDULE_MIN_HOURS} required />
           </Field>
         </div>
       </section>

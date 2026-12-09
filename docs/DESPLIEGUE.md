@@ -35,6 +35,7 @@ En todos los casos la app necesita estas variables de entorno:
 | `CRON_SECRET` | Protege `/api/cron/tick` | Sí |
 | `APP_URL` | URL pública, sin barra final (`https://mi-crm.vercel.app`) | En Vercel se detecta sola; en las demás rutas, sí |
 | `LLM_API_KEY`, `LLM_BASE_URL` | Clave de IA | No: se puede pegar en Ajustes → Agente IA |
+| `RECOVERY_CODE` | Código temporal si [olvidaste la contraseña](#olvidé-mi-contraseña) | No: normalmente no se pone |
 
 Los tres secretos se generan con **[`docs/secretos.html`](secretos.html)**: funciona sin internet y
 nada se envía a ningún servidor. GitHub muestra su código en lugar de la página, así que ábrelo de una
@@ -243,6 +244,27 @@ El cron ya corre dentro del contenedor: no configures nada más. Revisa **Estado
 | 14 | Coolify/Docker: la compilación se corta sola ("Killed", código 137) | Se quedó sin memoria RAM. Usa un VPS de 4 GB o más, o agrega swap (Ruta C2, paso 1). |
 | 15 | Coolify: el dominio muestra "no available server" o un certificado inválido | El registro A aún no apunta a la IP del VPS, o los puertos 80/443 están cerrados en el firewall del proveedor. Corrígelo y vuelve a desplegar. |
 | 16 | Coolify: la app arranca y se cae ("Falta DATABASE_URL…") | Falta una variable de entorno. El log dice cuál; agrégala en Environment Variables y redespliega. |
+
+## Olvidé mi contraseña
+
+No hace falta ningún servicio de correo: se usa un código que solo puede poner quien administra el
+servidor.
+
+1. Abre [`docs/secretos.html`](secretos.html) (o `https://TU-CRM/secretos.html`) y copia el
+   `RECOVERY_CODE`. Debe tener 20 caracteres o más.
+2. Agrégalo como variable de entorno `RECOVERY_CODE`:
+   - **Vercel:** Settings → Environment Variables (entorno *Production*) y después
+     **Deployments → ⋯ → Redeploy**.
+   - **Docker Compose:** en `.env`, y `docker compose up -d`.
+   - **Coolify:** en Environment Variables, y **Redeploy**.
+   - **Tu PC:** en `.env.local`, y reinicia `npm run local`.
+3. Abre tu CRM, pulsa **¿Olvidaste tu contraseña?** e ingresa el código, tu correo y la contraseña
+   nueva.
+4. **Borra la variable `RECOVERY_CODE`** y vuelve a desplegar o reiniciar.
+
+Cada código sirve una sola vez, hay un máximo de 10 intentos cada 15 minutos y al cambiar la
+contraseña se cierran las sesiones abiertas. Quien tenga acceso a tus variables de entorno puede
+cambiar la contraseña: protege tu cuenta del hosting con verificación en dos pasos.
 
 ## Seguridad
 

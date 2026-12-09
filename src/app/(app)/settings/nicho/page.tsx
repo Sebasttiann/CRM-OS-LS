@@ -8,7 +8,7 @@ import { listBundledNiches } from "@/niche/packs";
 import { requireAdmin } from "@/lib/session";
 import { NicheStudio } from "./niche-studio";
 
-export const metadata = { title: "Nicho · Ajustes · CRM Opensource" };
+export const metadata = { title: "Nicho · Ajustes" };
 // Página de panel: depende de la sesión, bloquea en el servidor.
 export const instant = false;
 

@@ -465,6 +465,10 @@ ALTER TABLE "verification" ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE "webhook_events" ENABLE ROW LEVEL SECURITY;
 
+-- ═══ 0008_agent_model_prices ═══
+ALTER TABLE "agent_config" ADD COLUMN "llm_price_in_per_m" numeric(12, 6);
+ALTER TABLE "agent_config" ADD COLUMN "llm_price_out_per_m" numeric(12, 6);
+
 -- ═══ Registro de migraciones (para que Drizzle no las repita) ═══
 create schema if not exists "drizzle";
 create table if not exists "drizzle"."__drizzle_migrations" (id serial primary key, hash text not null, created_at bigint);
@@ -476,6 +480,7 @@ insert into "drizzle"."__drizzle_migrations" ("hash", "created_at") values
   ('c54a315ec56ef30a8b6fe91c18142aec777b418edcdde90e053510b8cebb5723', 1795546381049),
   ('323a19e0b8d6b655830fde00b342695e90c8fff0d47ca1c5797d002455f14c87', 1795632756257),
   ('dc9f20cbbcf7ed629a217dcefb1015f7aa0c6a61b5dbbadb7bd2a792f6b312fc', 1795724476453),
-  ('8f72c6db68650806107fcf8028d03604451b05c8fcefc594a05eab73ca8ee6ef', 1795740818363);
+  ('8f72c6db68650806107fcf8028d03604451b05c8fcefc594a05eab73ca8ee6ef', 1795740818363),
+  ('79912ee43c5c41d25f966f109916fe87095bad69f50e3b91dc349f0ae3b154f5', 1796796052642);
 
 commit;

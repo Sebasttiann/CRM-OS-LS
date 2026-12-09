@@ -4,7 +4,7 @@ import type { Db } from "@/db/client";
 import { agentConfig, agentRuns } from "@/db/schema";
 import { decrypt } from "@/lib/crypto";
 import { localDateOf, startOfLocalDay } from "@/scheduling/time";
-import { DEFAULT_LLM_BASE_URL } from "./llm";
+import { DEFAULT_LLM_BASE_URL, type ModelPrices } from "./llm";
 
 export type AgentSettings = typeof agentConfig.$inferSelect;
 
@@ -13,20 +13,32 @@ export async function getAgentSettings(db: Db): Promise<AgentSettings | null> {
   return row ?? null;
 }
 
-export type LlmCredentials = { apiKey: string; baseUrl: string; source: "base" | "env" };
+export type LlmCredentials = { apiKey: string; baseUrl: string; source: "base" | "env"; prices: ModelPrices | null };
+
+/** URL de la API en uso: la guardada, la variable LLM_BASE_URL u OpenRouter. */
+export function effectiveBaseUrl(settings: AgentSettings | null): string {
+  return settings?.llmBaseUrl?.trim() || process.env.LLM_BASE_URL?.trim() || DEFAULT_LLM_BASE_URL;
+}
+
+/** Precio guardado del modelo, si lo hay. */
+export function modelPrices(settings: AgentSettings | null): ModelPrices | null {
+  if (settings?.llmPriceInPerM == null || settings.llmPriceOutPerM == null) return null;
+  return { inPerM: Number(settings.llmPriceInPerM), outPerM: Number(settings.llmPriceOutPerM) };
+}
 
 /** Devuelve la clave a usar o `null`. Nunca la imprime. */
 export function resolveLlmCredentials(settings: AgentSettings | null): LlmCredentials | null {
-  const baseUrl = settings?.llmBaseUrl?.trim() || process.env.LLM_BASE_URL?.trim() || DEFAULT_LLM_BASE_URL;
+  const baseUrl = effectiveBaseUrl(settings);
+  const prices = modelPrices(settings);
   if (settings?.llmApiKeyEncrypted) {
     try {
-      return { apiKey: decrypt(settings.llmApiKeyEncrypted), baseUrl, source: "base" };
+      return { apiKey: decrypt(settings.llmApiKeyEncrypted), baseUrl, source: "base", prices };
     } catch {
       // ENCRYPTION_KEY cambió: se intenta con la variable de entorno.
     }
   }
   const env = process.env.LLM_API_KEY?.trim();
-  return env ? { apiKey: env, baseUrl, source: "env" } : null;
+  return env ? { apiKey: env, baseUrl, source: "env", prices } : null;
 }
 
 /** Gasto de hoy (zona del negocio) en centavos. */

@@ -14,7 +14,7 @@ import { agentBlockedReason, getAgentSettings } from "@/agent/settings";
 import { ContactPicker } from "./contact-picker";
 import { SimulateForm } from "./simulate-form";
 
-export const metadata = { title: "Simulador · CRM Opensource" };
+export const metadata = { title: "Simulador" };
 // Página de panel: depende de la sesión, bloquea en el servidor.
 export const instant = false;
 

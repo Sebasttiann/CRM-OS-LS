@@ -13,7 +13,7 @@ const TABS = [
 export function SettingsTabs() {
   const pathname = usePathname();
   return (
-    <nav className="-mx-1 flex max-w-full gap-1 overflow-x-auto rounded-2xl border border-line bg-surface p-1 text-sm shadow-soft sm:mx-0 sm:inline-flex">
+    <nav className="flex max-w-full flex-wrap gap-1 rounded-2xl border border-line bg-surface p-1 text-sm shadow-soft sm:inline-flex">
       {TABS.map((t) => {
         const active = pathname === t.href;
         return (

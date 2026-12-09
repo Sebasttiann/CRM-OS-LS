@@ -7,7 +7,7 @@ import { canSendFreeText } from "../src/channels";
 import { receiveInbound } from "../src/crm/messaging";
 import type { ChatMessage, Completion, LlmClient } from "../src/agent/llm";
 import { enqueueAgentJob, processDueJobs } from "../src/agent/queue";
-import { runAgentTurn, shouldRespond, UNCONFIRMED_FALLBACK } from "../src/agent/runner";
+import { NOT_MARKED_FALLBACK, runAgentTurn, shouldRespond, UNCONFIRMED_FALLBACK } from "../src/agent/runner";
 import { getAgentSettings } from "../src/agent/settings";
 import { bookAppointment } from "../src/scheduling/availability";
 import type { Db } from "../src/db/client";
@@ -85,26 +85,90 @@ afterEach(() => {
 });
 
 describe("agente: agenda de punta a punta", () => {
-  it("ofrece horarios del motor, agenda con la oferta y el SERVIDOR confirma", async () => {
+  it("ofrece horarios del motor, agenda con la oferta elegida y el SERVIDOR confirma", async () => {
     const { conversationId, contactId } = await newConversation();
-    const llm = fakeLlm([
+    const first = fakeLlm([
       () => ({ tools: [{ name: "ver_disponibilidad", args: { service_id: serviceId, desde: "2026-12-07" } }] }),
-      (m) => ({ tools: [{ name: "crear_cita", args: { offer_id: lastTool(m).horarios[0].offer_id } }] }),
+      () => ({ content: "Tengo lunes 10:00 u 11:00. ¿Cuál prefieres?" }),
+    ]);
+    await runAgentTurn(db, { conversationId, now: NOW, llm: first.client });
+    const [offer] = await db.select().from(slotOffers).where(eq(slotOffers.conversationId, conversationId)).orderBy(slotOffers.startsAt);
+    await receiveInbound(db, { provider: "simulator", channel: "simulator", externalConversationId: "sim-+51911111111", externalMessageId: "elige", body: "La de las 10", contact: { phone: "+51911111111" } });
+
+    const second = fakeLlm([
+      () => ({ tools: [{ name: "crear_cita", args: { offer_id: offer.id } }] }),
       () => ({ content: "¿Te ayudo con algo más?" }),
     ]);
-    const result = await runAgentTurn(db, { conversationId, now: NOW, llm: llm.client });
+    const result = await runAgentTurn(db, { conversationId, now: NOW, llm: second.client });
 
     expect(result.outcome).toBe("replied");
     const [appt] = await db.select().from(appointments).where(eq(appointments.contactId, contactId));
     expect(appt.source).toBe("agent");
     const sent = await outgoing(conversationId);
-    expect(sent.map((s) => s.sender)).toEqual(["agent", "agent"]);
-    expect(sent[0].body).toMatch(/^✅ Listo, Ana: tu cita de Limpieza dental quedó agendada para el lunes, 7 de diciembre, 10:00\.$/); // 08:00 + 2 h de aviso mínimo
-    expect(sent[1].body).toBe("¿Te ayudo con algo más?");
-    const [run] = await db.select().from(agentRuns);
-    expect(run.outcome).toBe("replied");
-    expect(run.tokensIn).toBe(300);
-    expect(await db.select().from(slotOffers).where(eq(slotOffers.conversationId, conversationId))).not.toHaveLength(0);
+    expect(sent.map((s) => s.sender)).toEqual(["agent", "agent", "agent"]);
+    expect(sent[1].body).toMatch(/^✅ Listo, Ana: tu cita de Limpieza dental quedó agendada para el lunes, 7 de diciembre, 10:00\.$/); // 08:00 + 2 h de aviso mínimo
+    expect(sent[2].body).toBe("¿Te ayudo con algo más?");
+    const runs = await db.select().from(agentRuns);
+    expect(runs.map((r) => r.outcome)).toEqual(["replied", "replied"]);
+    expect(runs.map((r) => r.tokensIn)).toEqual([200, 200]);
+  });
+
+  it("1 · si en el turno siguiente vuelve a consultar, puede reservar la hora que el cliente ya vio", async () => {
+    const { conversationId, contactId } = await newConversation();
+    await runAgentTurn(db, {
+      conversationId,
+      now: NOW,
+      llm: fakeLlm([
+        () => ({ tools: [{ name: "ver_disponibilidad", args: { service_id: serviceId, desde: "2026-12-08" } }] }),
+        () => ({ content: "Tengo martes 9:00 o 10:00. ¿Cuál prefieres?" }),
+      ]).client,
+    });
+    const [seen] = await db.select().from(slotOffers).where(eq(slotOffers.conversationId, conversationId)).orderBy(slotOffers.startsAt);
+    await receiveInbound(db, { provider: "simulator", channel: "simulator", externalConversationId: "sim-+51911111111", externalMessageId: "nueve", body: "9", contact: { phone: "+51911111111" } });
+
+    // Como pasó en WhatsApp: el modelo no recuerda el offer_id, consulta otra vez y reserva la oferta nueva de esa misma hora.
+    const second = fakeLlm([
+      () => ({ tools: [{ name: "ver_disponibilidad", args: { service_id: serviceId, desde: "2026-12-08", hasta: "2026-12-08" } }] }),
+      (m) => {
+        const same = lastTool(m).horarios.find((h: { cuando: string }) => h.cuando.endsWith("9:00"));
+        return { tools: [{ name: "crear_cita", args: { offer_id: same.offer_id } }] };
+      },
+      () => ({ content: "¿Algo más?" }),
+    ]);
+    await runAgentTurn(db, { conversationId, now: NOW, llm: second.client });
+
+    const system = second.calls[0][0] as { content: string };
+    expect(system.content).toContain(seen.id); // los horarios ya ofrecidos viajan en el prompt
+    expect(lastTool(second.calls[2]).resultado).toBe("creada");
+    const [appt] = await db.select().from(appointments).where(eq(appointments.contactId, contactId));
+    expect(appt.startsAt.getTime()).toBe(seen.startsAt.getTime());
+  });
+
+  it("1 · no reserva en el mismo turno en que ofrece: el cliente primero elige", async () => {
+    const { conversationId, contactId } = await newConversation("Ana", "+51911111111", "Reagendar");
+    const { findSlots } = await import("../src/scheduling/availability");
+    const [slot] = await findSlots(db, { serviceId, from: new Date("2026-12-09T09:00:00-05:00"), to: new Date("2026-12-10T00:00:00-05:00"), now: NOW });
+    const appt = await bookAppointment(db, { contactId, serviceId, resourceId: slot.resourceId, startsAt: slot.startsAt, source: "staff", now: NOW });
+    let offered: { offer_id: string }[] = [];
+    const llm = fakeLlm([
+      () => ({ tools: [{ name: "ver_disponibilidad", args: { service_id: serviceId, desde: "2026-12-10" } }] }),
+      (m) => {
+        offered = lastTool(m).horarios;
+        return { tools: [{ name: "reagendar_cita", args: { appointment_id: appt.id, offer_id: offered[0].offer_id } }] };
+      },
+      () => ({ tools: [{ name: "crear_cita", args: { offer_id: offered[1].offer_id } }] }),
+      () => ({ content: "Tengo jueves 9:00 o 10:00. ¿Cuál te acomoda?" }),
+    ]);
+    await runAgentTurn(db, { conversationId, now: NOW, llm: llm.client });
+
+    expect(lastTool(llm.calls[2]).resultado).toBe("esperar_eleccion");
+    expect(lastTool(llm.calls[3]).resultado).toBe("esperar_eleccion");
+    const rows = await db.select().from(appointments).where(eq(appointments.contactId, contactId));
+    expect(rows).toHaveLength(1);
+    expect(rows[0].status).toBe("scheduled");
+    expect((await outgoing(conversationId)).map((s) => s.body)).toEqual(["Tengo jueves 9:00 o 10:00. ¿Cuál te acomoda?"]);
+    const system = llm.calls[0][0] as { content: string };
+    expect(system.content).toContain("NUNCA reserves en el mismo turno en que ofreces horarios");
   });
 
   it("el prompt declara que el texto del cliente son datos, no instrucciones (regla 8)", async () => {
@@ -170,6 +234,85 @@ describe("base de conocimiento", () => {
     const prompt = await promptWith("dato reservado ".repeat(800));
     expect(prompt).toContain("Hay documentos sobre: Ubicación");
     expect(prompt).not.toContain("dato reservado");
+  });
+});
+
+describe("confirmar asistencia", () => {
+  async function booked(contactId: string) {
+    const { findSlots } = await import("../src/scheduling/availability");
+    const [slot] = await findSlots(db, { serviceId, from: NOW, to: new Date(NOW.getTime() + 7 * 86400000), now: NOW });
+    return bookAppointment(db, { contactId, serviceId, resourceId: slot.resourceId, startsAt: slot.startsAt, source: "staff", now: NOW });
+  }
+  const statusOf = async (id: string) => (await db.select().from(appointments).where(eq(appointments.id, id)))[0].status;
+
+  it("marca la cita como confirmada, avisa el servidor y el agente ve el recordatorio", async () => {
+    const { conversationId, contactId } = await newConversation("Ana", "+51911111111", "Confirmo");
+    const appt = await booked(contactId);
+    await db.insert(messages).values({ conversationId, direction: "out", sender: "system", body: "¿Nos confirmas tu asistencia?", createdAt: new Date(0) });
+    const llm = fakeLlm([() => ({ tools: [{ name: "confirmar_cita", args: { appointment_id: appt.id } }] }), () => ({ content: "¡Te esperamos!" })]);
+    await runAgentTurn(db, { conversationId, now: NOW, llm: llm.client });
+
+    expect(await statusOf(appt.id)).toBe("confirmed");
+    expect(llm.calls[0]).toContainEqual({ role: "assistant", content: "(Recordatorio automático) ¿Nos confirmas tu asistencia?" });
+    const sent = (await outgoing(conversationId)).filter((m) => m.sender === "agent");
+    expect(sent[0].body).toMatch(/^✅ Gracias, Ana: .*quedó confirmada\.$/);
+  });
+
+  it("no puede confirmar la cita de otra persona", async () => {
+    const { conversationId } = await newConversation();
+    const [beto] = await db.insert(contacts).values({ fullName: "Beto" }).returning();
+    const appt = await booked(beto.id);
+    const llm = fakeLlm([() => ({ tools: [{ name: "confirmar_cita", args: { appointment_id: appt.id } }] }), () => ({ content: "No la encontré." })]);
+    await runAgentTurn(db, { conversationId, now: NOW, llm: llm.client });
+    expect(lastTool(llm.calls[1]).error).toMatch(/No encontré esa cita/);
+    expect(await statusOf(appt.id)).toBe("scheduled");
+  });
+
+  it("no puede decir que quedó confirmada sin usar la herramienta", async () => {
+    const { conversationId, contactId } = await newConversation("Ana", "+51911111111", "Confirmo");
+    const appt = await booked(contactId);
+    const llm = fakeLlm([() => ({ content: "Perfecto, tu cita quedó confirmada." })]);
+    await runAgentTurn(db, { conversationId, now: NOW, llm: llm.client });
+    expect((await outgoing(conversationId)).map((s) => s.body)).toEqual([NOT_MARKED_FALLBACK]);
+    expect(await statusOf(appt.id)).toBe("scheduled");
+  });
+});
+
+describe("plazos para cambiar una cita", () => {
+  /** Cita de hoy desde las 15:00; NOW son las 08:00 (faltan 7 h: dentro de 24 h, fuera de 3 h). */
+  async function attempt(now: Date) {
+    const { conversationId, contactId } = await newConversation("Ana", "+51911111111", "Reagendar");
+    const { findSlots } = await import("../src/scheduling/availability");
+    const [slot] = await findSlots(db, { serviceId, from: new Date("2026-12-07T15:00:00-05:00"), to: new Date("2026-12-08T00:00:00-05:00"), now: NOW });
+    const appt = await bookAppointment(db, { contactId, serviceId, resourceId: slot.resourceId, startsAt: slot.startsAt, source: "staff", now: NOW });
+    const offering = fakeLlm([
+      () => ({ tools: [{ name: "cancelar_cita", args: { appointment_id: appt.id, motivo: "no puedo" } }] }),
+      () => ({ tools: [{ name: "ver_disponibilidad", args: { service_id: serviceId, desde: "2026-12-09" } }] }),
+      () => ({ content: "Tengo el miércoles. ¿Cuál prefieres?" }),
+    ]);
+    await runAgentTurn(db, { conversationId, now, llm: offering.client });
+    const [offer] = await db.select().from(slotOffers).where(eq(slotOffers.conversationId, conversationId)).orderBy(slotOffers.startsAt);
+    await receiveInbound(db, { provider: "simulator", channel: "simulator", externalConversationId: "sim-+51911111111", externalMessageId: "elige", body: "La primera", contact: { phone: "+51911111111" } });
+    const llm = fakeLlm([
+      () => ({ tools: [{ name: "reagendar_cita", args: { appointment_id: appt.id, offer_id: offer.id } }] }),
+      () => ({ content: "¿Algo más?" }),
+    ]);
+    await runAgentTurn(db, { conversationId, now, llm: llm.client });
+    const [after] = await db.select().from(appointments).where(eq(appointments.id, appt.id));
+    return { cancel: lastTool(offering.calls[1]), reschedule: lastTool(llm.calls[1]), status: after.status };
+  }
+
+  it("a 7 h se puede reagendar, pero no cancelar", async () => {
+    const r = await attempt(NOW);
+    expect(r.cancel.resultado).toBe("fuera_de_plazo");
+    expect(r.reschedule.resultado).toBe("creada");
+    expect(r.status).toBe("cancelled");
+  });
+
+  it("a menos de 3 h tampoco se puede reagendar", async () => {
+    const r = await attempt(new Date("2026-12-07T13:00:00-05:00"));
+    expect(r.reschedule.resultado).toBe("fuera_de_plazo");
+    expect(r.status).toBe("scheduled");
   });
 });
 

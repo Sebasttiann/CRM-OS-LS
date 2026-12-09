@@ -58,7 +58,7 @@ export function ReplyBox({ conversationId, blockedReason, window24h, channel, te
           {closed ? (
             <>
               <p className="font-semibold">🕘 Ventana cerrada{templates ? " · usa una plantilla aprobada" : ""}</p>
-              <p>
+              <p className="hidden sm:block">
                 {window24h.lastInboundAt
                   ? "Pasaron más de 24 horas desde el último mensaje del cliente."
                   : "El cliente todavía no ha escrito."}{" "}
@@ -91,7 +91,7 @@ export function ReplyBox({ conversationId, blockedReason, window24h, channel, te
       <ReplyForm
         conversationId={conversationId}
         locked={closed}
-        lockedHint={templates ? "Usa una plantilla aprobada" : "Ventana cerrada"}
+        lockedHint="Ventana cerrada"
         voice={channel === "whatsapp" || channel === "simulator"}
       />
     </div>

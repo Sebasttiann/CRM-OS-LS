@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { BrandMark } from "./brand-mark";
 import { ThemeToggle } from "./theme-toggle";
 
 export type NavLink = { href: string; label: string; badge?: number };
@@ -52,7 +53,7 @@ export function Sidebar({
   tools,
   next,
 }: {
-  business: { name: string; initial: string };
+  business: { name: string; initial: string; logo: string | null };
   main: NavLink[];
   tools: NavLink[];
   next: NextAppointment;
@@ -82,9 +83,7 @@ export function Sidebar({
   return (
     <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col gap-6 bg-sidebar p-4 text-sidebar-fg lg:flex">
       <Link href="/" className="flex items-center gap-3 px-2 pt-2">
-        <span aria-hidden="true" className="grid size-9 place-items-center rounded-xl bg-brand text-base font-bold text-brand-fg shadow-soft">
-          {business.initial}
-        </span>
+        <BrandMark logo={business.logo} initial={business.initial} className="size-9 text-base shadow-soft" />
         <span className="truncate text-[15px] font-semibold">{business.name}</span>
       </Link>
 

@@ -13,7 +13,7 @@ import { HoursEditor } from "./hours-editor";
 import { ResourceForm } from "./resource-form";
 import { TimeOffForm } from "./time-off-form";
 
-export const metadata = { title: "Horario · Base de conocimiento · CRM Opensource" };
+export const metadata = { title: "Horario · Base de conocimiento" };
 // Página de panel: depende de la sesión, bloquea en el servidor.
 export const instant = false;
 

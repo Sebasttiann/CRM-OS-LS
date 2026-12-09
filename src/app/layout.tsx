@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { getPublicBrand } from "@/lib/brand";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -12,10 +13,14 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-export const metadata: Metadata = {
-  title: "CRM Opensource",
-  description: "Agenda y agente de IA para negocios de servicios",
-};
+/** Título de cada pestaña: "Agenda · Nombre del negocio" (el nombre se cachea, ver src/lib/brand.ts). */
+export async function generateMetadata(): Promise<Metadata> {
+  const brand = await getPublicBrand();
+  return {
+    title: { template: `%s · ${brand.name}`, default: brand.name },
+    description: "Agenda y agente de IA para negocios de servicios",
+  };
+}
 
 /**
  * Fija el tema ANTES de pintar (sin parpadeo): lo elegido con el botón (localStorage) o, si no hay

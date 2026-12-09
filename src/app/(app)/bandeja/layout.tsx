@@ -36,7 +36,7 @@ export default async function InboxLayout({ children }: LayoutProps<"/bandeja">)
   }));
 
   return (
-    <div className="flex h-[calc(100dvh-14rem)] min-h-[28rem] overflow-hidden rounded-2xl border border-line bg-canvas shadow-soft lg:h-[calc(100dvh-8.5rem)]">
+    <div className="flex h-[calc(100dvh-11.5rem)] min-h-[28rem] overflow-hidden rounded-2xl border border-line bg-canvas shadow-soft lg:h-[calc(100dvh-8.5rem)]">
       <AutoRefresh />
       <InboxList rows={rows} stages={stages} />
       {children}

@@ -130,6 +130,15 @@ export async function runSystemChecks(): Promise<Check[]> {
           },
     );
   }
+  if (has("RECOVERY_CODE")) {
+    checks.push({
+      id: "recovery",
+      label: "RECOVERY_CODE",
+      level: "warn",
+      detail: "Sigue puesto el código para recuperar la contraseña.",
+      fix: "Si ya recuperaste el acceso, borra esa variable y vuelve a desplegar o reiniciar.",
+    });
+  }
   const url = appUrl();
   checks.push(
     local || isPublicUrl(url)

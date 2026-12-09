@@ -438,7 +438,9 @@ describe("recordatorios", () => {
 
     const sent = await db.select().from(messages).where(eq(messages.sender, "system"));
     expect(sent).toHaveLength(2);
-    expect(sent[0].body).toMatch(/^Hola Ana, te recordamos tu cita de Limpieza dental el miércoles, 9 de diciembre, 10:00/);
+    expect(sent[0].body).toMatch(/^Hola Ana, te recordamos tu cita: Limpieza dental, miércoles, 9 de diciembre, 10:00\./);
+    expect(sent[0].body).toContain("¿Nos confirmas tu asistencia?");
+    expect(sent[1].body).not.toContain("¿Nos confirmas");
   });
 
   it("no recuerda una cita agendada hace un rato (ya dentro del plazo)", async () => {
@@ -448,25 +450,52 @@ describe("recordatorios", () => {
     expect(await sendDueReminders(db, new Date(appt.startsAt.getTime() - 4 * HOUR))).toEqual({ sent: 0, skipped: 1, failed: 0 });
   });
 
-  it("WhatsApp fuera de la ventana: sin plantilla lo anota; con plantilla la envía", async () => {
+  /** Cita agendada hace 3 días y cuyo cliente no escribe desde entonces: ventana cerrada. */
+  async function closedWindowAppointment() {
     await connect();
     await event(received("e1"));
     const [conv] = await db.select().from(conversations);
     const start = new Date("2026-12-09T10:00:00-05:00");
     const appt = await appointmentAt(start, conv.contactId, new Date(start.getTime() - 72 * HOUR));
-    // El último mensaje del cliente fue hace 3 días.
     await db.update(conversations).set({ lastInboundAt: new Date(appt.startsAt.getTime() - 72 * HOUR) });
+    return { appt, conv };
+  }
+
+  async function lastNote(contactId: string) {
+    const notes = await db.select().from(activities).where(and(eq(activities.contactId, contactId), eq(activities.kind, "system")));
+    return notes.at(-1)?.body;
+  }
+
+  it("WhatsApp fuera de la ventana: sin plantilla lo anota; con plantilla la envía", async () => {
+    const { appt, conv } = await closedWindowAppointment();
 
     const at20h = new Date(appt.startsAt.getTime() - 20 * HOUR);
     expect(await sendDueReminders(db, at20h)).toEqual({ sent: 0, skipped: 1, failed: 0 });
-    const notes = await db.select().from(activities).where(and(eq(activities.contactId, conv.contactId), eq(activities.kind, "system")));
-    expect(notes.at(-1)?.body).toMatch(/plantilla/);
+    expect(await lastNote(conv.contactId)).toMatch(/no hay plantilla/);
+  });
 
+  it("con plantilla configurada, el de 24 h la envía y el de 2 h no: ya no se puede reagendar", async () => {
+    const { appt, conv } = await closedWindowAppointment();
     await connect({ reminderTemplate: { name: "recordatorio_cita", language: "es" } });
     const calls = stubFetch(okSend);
-    const at90m = new Date(appt.startsAt.getTime() - 1.5 * HOUR);
-    expect(await sendDueReminders(db, at90m)).toEqual({ sent: 1, skipped: 0, failed: 0 });
+
+    expect(await sendDueReminders(db, new Date(appt.startsAt.getTime() - 20 * HOUR))).toEqual({ sent: 1, skipped: 0, failed: 0 });
     expect(calls[0].body).toMatchObject({ template: { elements: [{ name: "recordatorio_cita", language: "es" }] } });
+
+    expect(await sendDueReminders(db, new Date(appt.startsAt.getTime() - 1.5 * HOUR))).toEqual({ sent: 0, skipped: 1, failed: 0 });
+    expect(calls).toHaveLength(1);
+    expect(await lastNote(conv.contactId)).toMatch(/venció el plazo/);
+  });
+
+  it("si el plazo para reagendar lo permite, el de 2 h sí envía la plantilla", async () => {
+    const { appt } = await closedWindowAppointment();
+    const [b] = await db.select().from(businessSettings);
+    await db.update(businessSettings).set({ bookingPolicy: { ...b.bookingPolicy, reschedule_min_hours: 1 } });
+    await connect({ reminderTemplate: { name: "recordatorio_cita", language: "es" } });
+    const calls = stubFetch(okSend);
+
+    expect(await sendDueReminders(db, new Date(appt.startsAt.getTime() - 1.5 * HOUR))).toEqual({ sent: 1, skipped: 0, failed: 0 });
+    expect(calls).toHaveLength(1);
   });
 
   it("el tick deja su latido", async () => {

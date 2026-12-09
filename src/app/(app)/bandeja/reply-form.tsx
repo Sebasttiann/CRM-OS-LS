@@ -200,7 +200,9 @@ export function ReplyForm({ conversationId, locked = false, lockedHint, voice = 
             placeholder={locked ? lockedHint : "Mensaje…"}
             className="max-h-32 min-h-10 w-full min-w-0 resize-none rounded-2xl border border-line bg-surface px-4 py-2.5 text-sm outline-none transition placeholder:text-muted/70 focus:border-brand focus:ring-4 focus:ring-brand/15 disabled:cursor-not-allowed disabled:bg-surface-2"
             onKeyDown={(e) => {
-              // Enter envía; Mayús+Enter hace salto de línea.
+              // Con teclado físico, Enter envía y Mayús+Enter hace salto de línea. En pantallas
+              // táctiles Enter solo salta de línea: se envía con el botón.
+              if (window.matchMedia("(pointer: coarse)").matches) return;
               if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
                 e.preventDefault();
                 send(file, text);
@@ -232,7 +234,7 @@ export function ReplyForm({ conversationId, locked = false, lockedHint, voice = 
 
       <FormMessage error={localError ?? state.error} />
       {locked ? null : (
-        <p className="text-right text-[11px] text-muted">
+        <p className="hidden text-right text-[11px] text-muted sm:block">
           {pending ? "Enviando… · " : hint ? `${hint} · ` : ""}Enter envía · Mayús+Enter salto de línea
         </p>
       )}

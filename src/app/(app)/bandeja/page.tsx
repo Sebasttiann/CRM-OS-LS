@@ -1,7 +1,7 @@
 import { connection } from "next/server";
 import { requireStaff } from "@/lib/session";
 
-export const metadata = { title: "Bandeja · CRM Opensource" };
+export const metadata = { title: "Bandeja" };
 // Página de panel: depende de la sesión, bloquea en el servidor.
 export const instant = false;
 
