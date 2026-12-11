@@ -53,7 +53,7 @@ En un servidor también sirve `openssl rand -hex 32`.
 ## Ruta A — Vercel + Supabase (~25 min, solo navegador)
 
 ### 1. Tu copia del código
-En GitHub, abre este repositorio y pulsa **Use this template → Create a new repository**. Puede ser privado.
+En GitHub, con **tu** cuenta, abre este repositorio y pulsa **Use this template → Create a new repository**. Puede ser privado. El repositorio original es solo la plantilla: despliegas siempre desde **tu copia**.
 
 ### 2. La base de datos (Supabase)
 1. En [supabase.com](https://supabase.com) crea un proyecto. Elige la región más cercana a tus clientes y guarda la contraseña de la base.

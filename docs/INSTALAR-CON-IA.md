@@ -29,7 +29,11 @@ Ayúdame a instalar este CRM paso a paso siguiendo docs/INSTALAR-CON-IA.md
 7. Los precios, planes y pantallas de los proveedores cambian: verifícalos en su documentación oficial
    y no des cifras como seguras.
 8. Explica en español, sin dar por hecho que la persona programa. Usa tablas y ejemplos.
-9. **No modifiques el código para instalar.** Si algo falla, lee el error, revisa
+9. **Quien instala NO es el dueño del repositorio original.** El `origin` del clon apunta a la cuenta de
+   quien publicó el proyecto (por ejemplo `Sebasttiann`): **nunca preguntes si esa cuenta es de la
+   persona ni propongas desplegar desde ese repositorio.** Es solo la plantilla. Cada instalación
+   usa **su propia copia** en la cuenta de GitHub de quien instala (ver "Tu propia copia" en el Paso 2).
+10. **No modifiques el código para instalar.** Si algo falla, lee el error, revisa
    [DESPLIEGUE.md](DESPLIEGUE.md#errores-frecuentes) y propón la solución. Si crees que es un fallo
    del CRM, dilo y pide permiso antes de tocar archivos.
 
@@ -63,7 +67,7 @@ recomendada y explica por qué.
 |---|---|
 | ¿Es para probar o para atender clientes reales? | Probar → PC. Clientes reales → servidor |
 | ¿Dónde lo quieres? | **(A)** solo mi PC · **(B)** Vercel + Supabase · **(C)** VPS con Docker Compose · **(D)** VPS con Coolify. Si duda: **A** primero, luego **B** |
-| ¿Tienes cuenta de GitHub? ¿Y de Vercel y Supabase? | Necesarias para B |
+| ¿Tienes tu propia cuenta de GitHub? ¿Y de Vercel y Supabase? | Necesarias para B. **No preguntes de quién es el repositorio original:** se hace una copia en la cuenta de la persona |
 | ¿Tienes un dominio propio? | Opcional en B; necesario en C y D |
 | Si es para clientes reales: ¿sabes que Vercel Hobby es solo para uso no comercial y que Supabase gratis no tiene respaldos a un punto en el tiempo? | Que decida con la información completa |
 
@@ -114,10 +118,26 @@ Sigue [DESPLIEGUE.md](DESPLIEGUE.md), que tiene los pasos exactos y los errores 
 | C | Ruta C1 | VPS con Docker y un dominio | Preparar comandos; ejecutarlos solo con su permiso |
 | D | Ruta C2 | VPS con Ubuntu y un dominio | Igual que en C |
 
+### Tu propia copia del repositorio (siempre, antes de desplegar)
+
+Vercel y Coolify despliegan desde un repositorio al que la persona tenga acceso, así que hace falta una
+copia en **su** cuenta de GitHub. El repositorio original no se toca y no se despliega desde él.
+
+1. La persona entra a GitHub con **su** cuenta y abre el repositorio original (el que clonó).
+2. Pulsa **Use this template → Create a new repository**, con su cuenta como propietaria. Conviene
+   que sea **privado**. Nombre sugerido: el de su negocio, por ejemplo `crm-mi-negocio`.
+3. Tú apuntas la carpeta local a la copia nueva (con permiso de la persona):
+   ```
+   git remote set-url origin https://github.com/SU-USUARIO/SU-REPO.git
+   git remote -v
+   ```
+   Si no tiene la opción de plantilla, usa **Fork**. Si no tiene cuenta de GitHub, explícale cómo
+   crearla; la crea ella.
+4. Comprueba que `git remote -v` muestra **su** usuario y no el original. A partir de aquí, cualquier
+   `git push` y cualquier despliegue (Vercel, Coolify) usan solo su copia.
+
 Puntos que más fallan (recuérdalos en el momento):
 
-- **Su propia copia del repo:** en GitHub, **Use this template → Create a new repository** (o un fork).
-  Vercel y Coolify despliegan desde su copia.
 - **Secretos:** `AUTH_SECRET`, `ENCRYPTION_KEY` y `CRON_SECRET` se generan con
   [`secretos.html`](secretos.html), abierto en el navegador de la persona. **Antes de pegarlos en
   Vercel, que los guarde en un gestor de contraseñas o notas seguras:** las variables marcadas como

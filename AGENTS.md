@@ -16,5 +16,6 @@ CRM Opensource es un CRM con agenda y agente de IA para negocios de servicios, a
   `docs/INSTALAR-CON-IA.md` desde el principio: empieza por la entrevista del Paso 0 aunque no te la
   pida, y no des la instalación por terminada sin su lista de seguridad y su prueba final.
 - Si quiere **adaptarlo a su negocio**, sigue `docs/ADAPTAR-NICHO.md`.
+- El repositorio original es una plantilla de otra persona: **no preguntes si su cuenta de GitHub es de quien instala**; crea una copia en la cuenta de la persona y despliega desde ahí (ver "Tu propia copia" en la guía).
 - Nunca pidas claves o contraseñas por el chat ni las escribas en archivos que vayan a Git.
 - Para **cambiar el código**, lee antes las reglas del proyecto en `CLAUDE.md` y `docs/ESPECIFICACION.md`.
